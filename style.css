@@ -13,3 +13,5 @@
 .tile,.plan,.card,details{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease}
 .tile:hover,.plan:hover{transform:translateY(-4px);box-shadow:0 18px 40px #20212412}
 @media(prefers-reduced-motion:reduce){.js .rise,.js .reveal,.js .pipeline i,.js .stage-row span,.js .phones .phone{opacity:1!important;transform:none!important;transition:none!important}.js .phones .one{transform:rotate(-5deg)!important}.js .phones .two{transform:rotate(6deg)!important}}
+
+.whatsnew{padding-top:0}.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.gallery figure{margin:0}.gallery .phone{max-width:244px;margin:0 auto 22px}.gallery figcaption{font-size:16px;color:var(--muted);max-width:300px;margin:auto;text-align:center}.gallery strong{color:var(--ink);display:block;font-size:18px;margin-bottom:4px}@media(max-width:760px){.gallery{grid-template-columns:repeat(3,240px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;gap:20px}.gallery figure{scroll-snap-align:center}.gallery .phone{width:210px}}
