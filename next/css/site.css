@@ -66,7 +66,11 @@ a.soon { transition: transform .32s var(--land), background-color .2s; } a.soon:
 
 /* The stage reaches past the first screen, so the waves run on under the fold. Everything in .stage-still is the picture
    that stands until js/scenes/hero.js draws, and stays for reduced motion. The h is whole on every first screen. */
-.stage { position: relative; margin-top: clamp(16px, 3.2svh, 32px); height: clamp(560px, 86svh, 940px); overflow: clip; }
+.hero, .end { --tall: clamp(560px, 86svh, 940px); position: relative; }
+.stage { position: relative; margin-top: clamp(16px, 3.2svh, 32px); height: var(--tall); overflow: clip; }
+/* The stage's cut edge can fall between two pixels and let a hair of blue through. This strip of page lies over it. */
+.hero::after, .end::before { content: ""; position: absolute; z-index: 1; inset-inline: 0; height: 5px; background: var(--page); }
+.hero::after { bottom: calc(var(--tall) - 3px); } .end::before { top: -2px; }
 .stage-still, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .well { position: absolute; inset: 6px 0; background: radial-gradient(ellipse 62% 74% at 50% 34%, var(--well) 42%, var(--rim)); }   /* the full blue stands behind the h and opens towards the sides */
 .stage-h { position: absolute; left: 50%; top: 30%; height: 37%; width: auto; aspect-ratio: 1; max-width: none; transform: translate(-50%, -50%); }
