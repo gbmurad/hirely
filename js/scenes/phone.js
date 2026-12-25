@@ -5,23 +5,29 @@
 import {clamp,mix,poseTrack,corners,element,canvasSize,rounded} from './motion-core.js';
 
 const camera=[
-  {p:0,zoom:.86,rx:0,ry:-8},{p:.13,zoom:.86,rx:0,ry:0},
-  {p:.17,zoom:.86,rx:0,ry:0},{p:.21,zoom:.94,rx:2,ry:10},
+  {p:0,zoom:1,rx:0,ry:-8},{p:.13,zoom:1,rx:0,ry:0},
+  {p:.17,zoom:1,rx:0,ry:0},{p:.21,zoom:1.02,rx:2,ry:10},
   {p:.28,zoom:1,rx:0,ry:0},{p:.44,zoom:1,rx:0,ry:0},
   {p:.485,zoom:1,rx:-2,ry:-10},{p:.55,zoom:1,rx:0,ry:0},
   {p:.742,zoom:1,rx:0,ry:0},{p:.782,zoom:.956,rx:1,ry:5},
-  {p:.85,zoom:.99,rx:0,ry:0},{p:1,zoom:.99,rx:0,ry:0}
+  {p:.85,zoom:1,rx:0,ry:0},{p:1,zoom:1,rx:0,ry:0}
 ];
 // where the words above end on narrow screens; the page measures it, because its lines differ in length and size
 export const words={end:0};
 export function geometry(p,width,height,row){
-  const mobile=width<980,top=mobile?(words.end?words.end+22:Math.min(184,height*.23)):60;
-  const fit=Math.min((height-top-46)/972,width*(mobile?.78:.35)/456,.82);
-  const x=width*(mobile?.5:.65),y=(top+height-46)/2;
+  const stacked=width<980;
+  const fraction=width<700?.70:.80;
+  const top=stacked?(words.end||height*.23)+16:0,foot=stacked?46:0;      // below the phone: the small print
+  const fit=Math.max(.01,Math.min(height*fraction/972,(height-top-foot)/972,width*(stacked?.84:.41)/456,1.45));
+  const copyWidth=Math.min(520,width*.37),gap=Math.min(76,width*.055);
+  const x=stacked?width/2:(width+copyWidth+gap)/2;
+  const y=stacked?(top+height-foot)/2:height/2;
+  const copy=stacked?{x:18,y:Math.max(12,(y-fit*486)*.16),w:width-36}
+    :{x:x-fit*228-gap-copyWidth,y:height/2,w:copyWidth};
   const {zoom,rx,ry}=poseTrack(p,camera),k=fit*zoom;
   const pose={x,y,w:456*k,h:972*k,z:0,rx,ry,rz:0};
   const project=(w,h)=>corners({...pose,w:w*k,h:h*k},1200,[width/2,height/2]);
-  if(!row)return {pose,body:project(456,972),screen:project(440,956),radius:53,fit};
+  if(!row)return {copy,pose,body:project(456,972),screen:project(440,956),radius:53,fit};
   // The row already contains its camera move. Only scale it to fit the slot.
   const t=clamp(p)*(row.frames.length-1),i=Math.floor(t),f=t-i;
   const a=row.frames[i],b=row.frames[Math.min(i+1,row.frames.length-1)];
@@ -30,7 +36,7 @@ export function geometry(p,width,height,row){
   const body=[point(0,0),point(row.width,0),point(row.width,row.height),point(0,row.height)];
   const screen=a.corners.map(([u,v],j)=>point(mix(u,b.corners[j][0],f),mix(v,b.corners[j][1],f)));
   const radius=mix(a.radius,b.radius,f)*440/Math.hypot(screen[1][0]-screen[0][0],screen[1][1]-screen[0][1])*scale;
-  return {pose,body,screen,radius,fit,a,b,f};
+  return {copy,pose,body,screen,radius,fit,a,b,f};
 }
 
 // Homography from a unit square to a projected plane. The same map pins
@@ -48,10 +54,10 @@ export function plane([[x,y],[x1,y1],[x2,y2],[x3,y3]]){
 
 function rim(g){
   rounded(g,0,0,456,972,61,'#20252d');
-  const metal=g.createLinearGradient(0,0,456,972);
-  metal.addColorStop(0,'#a8b4c5');metal.addColorStop(.27,'#384253');metal.addColorStop(1,'#10151c');
+  const metal=g.createLinearGradient(0,0,422,864);
+  metal.addColorStop(0,'#a8b4c5');metal.addColorStop(.12,'#f1f6ff');metal.addColorStop(.27,'#384253');metal.addColorStop(.54,'#8191ae');metal.addColorStop(1,'#10151c');
   rounded(g,1,1,454,970,60,metal);
-  rounded(g,3,3,450,966,58,'#10141a');
+  rounded(g,4,4,448,964,57,'#10141a');
   rounded(g,.7,.7,454.6,970.6,60);
   g.strokeStyle='rgba(238,245,255,.48)';g.lineWidth=1;g.stroke();
 }
@@ -71,7 +77,7 @@ export function createPhone(parent,row){
       light=canvasSize(glass,bw,bh,scale);
     }
     else rim(back);
-    return canvasSize(screen,440,956,density*fit);
+    return canvasSize(screen,440,956,Math.min(3,density*fit*1.02));
   }
   function draw(ctx,p,screenPainter){
     const q=geometry(p,width,height,row);

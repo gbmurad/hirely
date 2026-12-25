@@ -66,7 +66,7 @@ export function canvasSize(canvas, w, h, density) {
   canvas.width = Math.round(w * density); canvas.height = Math.round(h * density);
   canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
   const ctx = canvas.getContext('2d');
-  ctx.setTransform(density,0,0,density,0,0);
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   return ctx;
 }
 export function transform(el, o) {

@@ -38,47 +38,85 @@ export const ticks=[
 function opening(p,w,screen){
   const map=plane(screen),[cx,cy]=map.at(.5,734/2868);
   const sw=Math.hypot(screen[1][0]-screen[0][0],screen[1][1]-screen[0][1]);
-  const spread=.64+.36*ease(p,0,.063),pick=ease(p,.024,.106);
+  const pick=ease(p,.024,.106);
   const sink=ease(p,.067,.16),land=smooth(p,.091,.16);
   const reach=Math.min(.61*sw,Math.max(0,Math.min(cx,w-cx)-sw*.51-15));
   return cards.map(({rect:[x,y,rw,rh]},i)=>{
     const chosen=i===2,sign=i===0?1:-1;
-    const depth=chosen?(52+124*pick)*(1-land):(36+38*spread)*(1-sink);
+    const depth=chosen?(52+124*pick)*(1-land):-30;
     const cw=sw*rw/1320*(chosen?1:.91),ch=cw*rh/rw;
-    const pose={x:cx+(chosen?0:sign*reach*spread*(1-sink)),
-      y:cy+sw*(chosen?-.055*pick:.49+i*.26)*(1-(chosen?land:sink)),
-      w:cw,h:ch,z:depth,rx:chosen?-3:5,ry:chosen?-4:sign*-8,rz:chosen?-1:sign*5};
+    const pose={x:cx+(chosen?0:sign*reach*(1-sink)),
+      y:cy+sw*(chosen?-.055*pick*(1-land):.49+i*.34),
+      w:cw,h:ch,z:depth,rx:chosen?-3:5*(1-sink),ry:chosen?-4:sign*-8*(1-sink),rz:chosen?-1:sign*5*(1-sink)};
     const lifted=corners(pose,1200,[cx,cy]);
     const target=[[x,y],[x+rw,y],[x+rw,y+rh],[x,y+rh]].map(([u,v])=>map.at(u/1320,v/2868));
     const quad=chosen?lifted.map((pt,j)=>pt.map((k,l)=>mix(k,target[j][l],land))):lifted;
-    return {quad,depth,opacity:1-(chosen?smooth(p,.134,.166):smooth(p,.071+i*.009,.132+i*.009))};
+    return {quad,depth,opacity:chosen?1-smooth(p,.134,.166):p<.165?1:0};   // the others never fade: they are gone once they lie behind the phone
   });
 }
 
-// One wave as wide as the page. It rises from below behind the phone, so no end of it is ever in view.
-export function waveAt(p,width,height,screen){
-  const origin=plane(screen).at(145/1320,613/2868),[x,y]=origin;
-  const t=ease(p,.835,1),k=.00039*402/Math.max(402,width),s=-.62;
-  const edge=dx=>y+.44*(Math.cos(s)-Math.sqrt(1-(Math.sin(s)+dx*k)**2))/k;
-  const rest=Array.from({length:49},(_,i)=>{const u=-80+(width+160)*i/48;return [u,edge(u-x)];});
-  const below=height+40-Math.min(...rest.map(q=>q[1]));
-  return {origin,rim:rest.map(([u,w])=>[u,w+below*(1-t)]),opacity:t>0?1:0};
+// The first two paragraphs, with line breaks from the Onyx original.
+// The 1320px capture only has 18px letterforms. Keep its original ink on
+// approach and set the same lines at 2x with the app's Avenir Next up close.
+const excerpt=[
+  'Dear Tandlewick Coffee hiring team,',
+  "I'm applying for the Barista role at your Los Angeles",
+  "shop. I've made espresso drinks and run a register for",
+  "two years, and I'd like to bring that experience to a",
+  "neighborhood coffee shop with regulars. I'm quick and",
+  "friendly through a rush, and I'm careful with cash.",
+  'At a campus coffee cart I work the morning rush, when',
+  'the line is longest and every order needs to be right the',
+  'first time. I take orders, make espresso drinks, and keep',
+  'the bar stocked and clean so the next shift starts ready. I',
+  'also count and balance the cash drawer at close, and I',
+  'train new hires on the register and the espresso bar.'
+];
+// what the close-up shows of the letter's page, in source pixels: with some of the dark rail, or only the text on a phone
+const crop=width=>width<980?{x:560,w:572}:{x:538,w:612};
+function letterView(p,width,height,screen,copy){
+  const u=smooth(p,.245,.303)*(1-smooth(p,.425,.48));
+  const cut=crop(width),map=plane(screen),[x,y]=map.at(cut.x/1320,1254/2868);
+  const sw=map.at((cut.x+cut.w)/1320,1254/2868)[0]-x;
+  const [cx,cy]=map.at(.5,.5);
+  const room=width<980?14:copy.x+copy.w+28,w=mix(sw,Math.min(640,width-room-(width<980?14:24),height*1.06),u);
+  return {cut,x:mix(x,Math.max(room,Math.min(width-14-w,cx-w/2)),u),y:mix(y,cy-w*211/cut.w,u),w,h:w*422/cut.w,
+    opacity:smooth(p,.245,.28)*(1-smooth(p,.448,.48)),
+    inkOpacity:smooth(p,.26,.299)*(1-smooth(p,.437,.474))};
+}
+function paintDetail(g,s,img){
+  const {x,w}=s.detail.cut,dx=576-x;
+  g.fillStyle='white';g.fillRect(0,0,w,422);
+  g.drawImage(img,x,1254,w,422,0,0,w,422);
+  g.fillRect(dx,45,Math.min(540,w-dx),377);
+  g.font='18.5px "Avenir Next", Avenir, sans-serif';
+  g.fillStyle='#232328';
+  excerpt.forEach((line,i)=>{
+    const y=letterLines[i],shown=540*s.letter[i];
+    if(!shown)return;
+    clip(g,dx,y-1254,shown,27,()=>{
+      g.globalAlpha=1-s.detail.inkOpacity;
+      g.drawImage(img,576,y,540,27,dx,y-1254,540,27);
+      g.globalAlpha=s.detail.inkOpacity;
+      g.fillText(line,dx+8,y-1254+20,518);
+    });
+  });
 }
 export function state(p,width,height,row){
   p=clamp(p);
-  const q=geometry(p,width,height,row),mobile=width<980;
-  const first=ease(p,.17,.26),second=ease(p,.45,.54);
-  const receipt=smooth(p,.793,.849);
+  const q=geometry(p,width,height,row);
+  const first=smooth(p,.165,.245),second=smooth(p,.48,.55);
+  const receipt=smooth(p,.79,.85);
   return {p,width,height,phone:q.pose,bounds:bounds(q.body),screen:q.screen,
-    box:{x:mobile?24:width*.075,y:mobile?40:height*.35,w:mobile?width-48:width*.32},
+    box:q.copy,detail:letterView(p,width,height,q.screen,q.copy),
     captions:captionState(p,transitions,lines.length),
     cards:opening(p,width,q.screen),press:.025*pulse(p,.12,.17),
     screens:[-first,1-first-second,1-second,-receipt,1-receipt],
-    letter:letterLines.map((_,i)=>smooth(p,.275+i*.0055,.302+i*.0055)),
-    rows:ticks.map((_,i)=>smooth(p,.537+i*.035,.578+i*.035)),
-    ticks:[.561,.598,.636,.679,.76].map(a=>smooth(p,a,a+.03)),
+    letter:letterLines.map((_,i)=>i<12?phase(p,.278+i*.0065,.287+i*.0065):smooth(p,.36+(i-12)*.003,.392+(i-12)*.003)),
+    busy:smooth(p,.722,.742),
+    ticks:[.556,.595,.634,.681,.743].map((a,i)=>smooth(p,a,a+(i<2?.036:.046))),
     submit:smooth(p,.668,.716),spin:360*phase(p,.695,.785),
-    shift:60*smooth(p,.755,.79),wave:waveAt(p,width,height,q.screen)};
+    shift:60*smooth(p,.755,.79)};
 }
 
 function clip(g,x,y,w,h,paint){
@@ -90,32 +128,24 @@ function piece(g,images,[name,x,y,w,h],dx,dy,scale=1){
 }
 function checklist(g,s,images){
   const dy=s.shift,progress=dy/60;
-  // Carry the entire lower stack, including its shadow, under the shortening
-  // message. The fifth line and its spinner share this coordinate system.
   g.save();g.translate(0,-dy);
   g.drawImage(images.send,0,0,1320,2868);
   if(dy)g.drawImage(images.send,0,2866,1320,2,0,2868,1320,dy);
   for(let i=0;i<5;i++){
-    const y=948+126*i,r=s.rows[i],k=s.ticks[i];
+    const y=948+126*i,k=s.ticks[i],row=[230,y-48,945,96],wipe=(t,from)=>{if(t>0)clip(g,230,y-48,945*t,96,()=>piece(g,images,from,230,y-48));};
     g.fillStyle='#fff';g.fillRect(119,y-49,1065,98);
-    // The white tray and separators remain stationary relative to the rows.
-    // Reveal the actual row text, with a short lead-in to avoid a hard cut.
-    clip(g,230,y-48,945*r,96,()=>{
-      const dx=230+24*(1-r);
-      const normal=i<3?['send',230,y-48,945,96]:['pressing',230,y-48-495,945,96];
-      const done=i===4?crops.finalRow:['pressing',230,y-48-495,945,96];
-      piece(g,images,normal,dx,y-48);
-      if(i===2||i===4)clip(g,230,y-48,945*k,96,()=>piece(g,images,done,dx,y-48));
-    });
-    if(i===4&&k<1){
+    // waiting, then at work (only the last one), then done: the app's own three ways to write a row
+    piece(g,images,['send',...row],230,y-48);
+    if(i===4)wipe(s.busy,['pressing',230,y-48-495,945,96]);
+    if(i===2||i===3)wipe(k,['pressing',230,y-48-495,945,96]);
+    if(i===4)wipe(k,crops.finalRow);
+    // the open circle of a waiting row
+    const open=(1-k)*(i===4?1-s.busy:1),spin=i===4?s.busy*(1-k):0;
+    if(open>0)piece(g,images,['send',126,1278,96,96],174-48*open,y-48*open,open);
+    if(spin>0){
       g.save();g.translate(174,y);g.rotate(s.spin*Math.PI/180);
-      const scale=r*(1-k);
-      if(scale>0)piece(g,images,crops.spinner,-29*scale,-29*scale,scale);
+      piece(g,images,crops.spinner,-29*spin,-29*spin,spin);
       g.restore();
-    }
-    if(i===2&&k<1){
-      const scale=r*(1-k);
-      if(scale>0)piece(g,images,['send',145,1171,58,58],174-29*scale,y-29*scale,scale);
     }
     if(k>0)piece(g,images,ticks[i],174-48*k,y-48*k,k);
   }
@@ -143,6 +173,12 @@ function paintScreen(g,s,images){
     if(x<=-1||x>=1)return;
     g.save();g.translate(1320*x,0);paint();g.restore();
   }
+  // Crop every incoming and outgoing screen below the stationary chrome.
+  // The last two shots share the entire Auto Apply navigation and progress rail.
+  const top=s.p>=.55?470:162;
+  g.drawImage(images.pick,0,0,1320,162,0,0,1320,162);
+  if(top>162)g.drawImage(images.send,0,162,1320,308,0,162,1320,308);
+  clip(g,0,top,1320,2868-top,()=>{
   slide(job,()=>{
     g.drawImage(images.pick,0,0);
     if(s.press>0){
@@ -163,24 +199,12 @@ function paintScreen(g,s,images){
   slide(send,()=>{
     if(sent===0){g.drawImage(images.sent,0,0);return;}
     if(sent===1){checklist(g,s,images);return;}
-    // Keep the shared status bar and progress rail fixed during the push.
-    g.drawImage(images.sent,0,0,1320,470,0,0,1320,470);
-    clip(g,0,470,1320,2398,()=>{
-      slide(outgoing,()=>checklist(g,s,images));
-      slide(sent,()=>g.drawImage(images.sent,0,0));
-    });
+    slide(outgoing,()=>checklist(g,s,images));
+    slide(sent,()=>g.drawImage(images.sent,0,0));
+  });
   });
   // Keep the device cutout in the same place across screenshot generations.
   rounded(g,472,42,376,110,55,'#000');
-}
-
-function paintWave(g,v,width,height){
-  g.clearRect(0,0,width,height);if(!v.opacity)return;
-  const top=Math.min(...v.rim.map(q=>q[1])),grad=g.createLinearGradient(0,top,0,height),css=getComputedStyle(g.canvas);
-  // The last colour is the page itself, so the next part follows without a line.
-  ['--wave-0','--wave-1','--page'].forEach((c,i)=>grad.addColorStop([0,.52,1][i],css.getPropertyValue(c).trim()));
-  g.beginPath();for(const [u,w] of v.rim)g.lineTo(u,w);
-  g.lineTo(width+80,height+80);g.lineTo(-80,height+80);g.closePath();g.fillStyle=grad;g.fill();
 }
 
 export function mount(el,{images={},reduced=false,phoneRow=null}={}){
@@ -189,24 +213,27 @@ export function mount(el,{images={},reduced=false,phoneRow=null}={}){
   const copy=makeCaptions(root,'01 / AUTO APPLY',lines);
   const stage=element('div','apply-stage',root);
   stage.setAttribute('aria-hidden','true');
-  const sheet=element('canvas','scene-wave',stage);
+  const behind=cards.slice(0,2).map(()=>element('canvas','job-plane',stage));
   const phone=createPhone(stage,phoneRow);
-  const jobs=cards.map(()=>element('canvas','job-plane',stage));
+  const jobs=[...behind,element('canvas','job-plane',stage)];
+  const closeup=element('canvas','letter-detail',stage);
   const status=element('p','scene-description',root);
   status.textContent='Hirely writes a letter for the Tandlewick barista role, checks the application and submits it. The confirmation includes a follow-up reminder.';
-  let width,height,ctx,back,last=null,dead=false,hasWave=false;
+  let width,height,ctx,detailCtx,last=null,dead=false;
   function draw(p){
     p=clamp(p);if(dead||last===p)return;
     const s=state(p,width,height,phoneRow);
     updateCaptions(copy,s.captions,s.box);
     const screen=phone.draw(ctx,p,g=>{
       // At either end only the projected layers move.
-      if(!phoneRow&&last!==null&&((last<.12&&p<.12)||(last> .849&&p>.849)))return;
+      if(!phoneRow&&last!==null&&((last<.12&&p<.12)||(last>=.85&&p>=.85)))return;
       paintScreen(g,s,images);
     });
-    if(s.wave.opacity||hasWave){
-      paintWave(back,phoneRow?waveAt(p,width,height,screen):s.wave,width,height);
-      hasWave=s.wave.opacity>0;
+    closeup.style.opacity=s.detail.opacity;
+    if(s.detail.opacity){
+      const {x,y,w}=s.detail;
+      closeup.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+w/s.detail.cut.w+')';
+      paintDetail(detailCtx,s,images.letter);
     }
     jobs.forEach((c,i)=>{
       const {opacity,quad}=s.cards[i];
@@ -214,17 +241,19 @@ export function mount(el,{images={},reduced=false,phoneRow=null}={}){
       if(opacity)c.style.transform=plane(quad).css(cards[i].rect[2]/3,cards[i].rect[3]/3);
     });
     last=p;
+
+    return {...s.bounds};
   }
   function resize(){
     if(dead)return;
     const r=el.getBoundingClientRect();
     width=Math.max(1,r.width);height=Math.max(1,r.height);
-    const density=Math.min(2,globalThis.devicePixelRatio||1);
+    const density=2;
     ctx=phone.resize(width,height,density);
-    back=canvasSize(sheet,width,height,density);
+    detailCtx=canvasSize(closeup,crop(width).w,422,width<980?2:2.4);
     jobs.forEach((c,i)=>{
       const {key,rect}=cards[i],w=rect[2]/3,h=rect[3]/3;
-      const g=canvasSize(c,w,h,density);
+      const g=canvasSize(c,w,h,Math.min(3,density*geometry(0,width,height).fit*1.22));
       rounded(g,0,0,w,h,[26,26,13,13]);g.clip();
       g.fillStyle='#fff';g.fillRect(0,0,w,h);
       sourceImage(g,images[key],rect,[0,0,w,h]);
@@ -232,5 +261,5 @@ export function mount(el,{images={},reduced=false,phoneRow=null}={}){
     const p=last??0;last=null;draw(p);
   }
   resize();
-  return {draw,resize,destroy(){dead=true;root.remove();}};
+  return {draw,resize,phoneBox(p=last){return bounds(geometry(p,width,height,phoneRow).body);},destroy(){dead=true;root.remove();}};
 }
