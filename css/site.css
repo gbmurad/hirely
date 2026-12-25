@@ -10,15 +10,15 @@
   --tint: #f2f6fd;
   /* the waves: sheets from the page inwards, the shadow under each, and the light they throw back */
   --w0: var(--page); --w1: #bcd9ff; --w2: #7db3fb; --w3: #4488f2; --well: #1662e0;
-  --c0: #3f86ee; --c1: #2f78e8; --c2: #1c62d8; --c3: #0a3f9f; --cast: .021; --lift: .013;
+  --c0: #4d8ff5; --c1: #3a80ee; --c2: #1f69e2; --c3: #0d4bbd; --cast: .021; --lift: .013; --rim: #3f86f2;
   --wave-0: #a0c9ff; --wave-1: #d5e9ff;
   --edge: clamp(20px, 5vw, 64px);
-  --gap: clamp(88px, 13vw, 176px);
+  --gap: clamp(72px, 9vw, 136px);
   --land: cubic-bezier(.16, .84, .28, 1);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --link: #7fb0ff; --page: #0b0d12; --ink: #f4f6fa; --soft: #aab4c6; --line: #252b38; --tint: #131822; --w1: #14305f; --w2: #17428f; --w3: #1853bf; --c0: #02060f; --c1: #040c1f; --c2: #061737; --c3: #07225a; --cast: .036; --lift: .007; --wave-0: #1b4fae; --wave-1: #122c60; }
+  :root { --link: #7fb0ff; --page: #0b0d12; --ink: #f4f6fa; --soft: #aab4c6; --line: #252b38; --tint: #131822; --w1: #14305f; --w2: #17428f; --w3: #1853bf; --c0: #02060f; --c1: #040c1f; --c2: #061737; --c3: #07225a; --cast: .036; --lift: .007; --rim: #1b5fd0; --wave-0: #1b4fae; --wave-1: #122c60; }
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -28,14 +28,17 @@ img { display: block; max-width: 100%; }
 a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: .06em; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 4px; border-radius: 6px; }
 h1, h2, h3 { font-weight: 700; letter-spacing: -.025em; line-height: 1.08; text-wrap: balance; }
-p { text-wrap: pretty; }
+p { text-wrap: pretty; } .hero-words p, .words p, .after p, .say { text-wrap: balance; }
 .wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: var(--edge); }
 
 .skip { position: fixed; left: 16px; top: -80px; z-index: 20; padding: 10px 18px; border-radius: 99px; background: var(--blue); color: #fff; }
 .skip:focus { top: 12px; }
 
 /* top bar */
-.bar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--page) 86%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); }
+.bar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--page) 78%, transparent); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); box-shadow: 0 .5px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
+/* clear on the page itself, glass once something passes under it */
+@supports (animation-timeline: scroll()) { .bar { animation: glass linear both; animation-timeline: scroll(); animation-range: 0 72px; } }
+@keyframes glass { from { background: transparent; -webkit-backdrop-filter: saturate(1) blur(0); backdrop-filter: saturate(1) blur(0); box-shadow: 0 .5px 0 transparent; } }
 .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .brand { display: flex; align-items: center; gap: 9px; color: var(--ink); font-size: 1.1875rem; font-weight: 650; letter-spacing: -.02em; text-decoration: none; }
 .brand img { width: 28px; height: 28px; }
@@ -47,30 +50,31 @@ p { text-wrap: pretty; }
 .hero-words { position: relative; z-index: 2; padding-top: clamp(28px, 5svh, 72px); text-align: center; }
 .hero h1 { font-size: clamp(2.125rem, min(1.35rem + 5vw, 9.6svh), 5.5rem); letter-spacing: -.03em; line-height: 1.04; }
 .hero-words p { max-width: 41rem; margin: clamp(16px, 2.4svh, 24px) auto 0; color: var(--soft); font-size: clamp(1.0625rem, .98rem + .4vw, 1.3125rem); line-height: 1.45; }
-.soon { display: inline-block; margin-top: clamp(20px, 3.2svh, 32px); padding: 14px 28px; border-radius: 99px; background: var(--blue); color: #fff; font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; }
+.soon { display: inline-block; margin-top: clamp(20px, 3.2svh, 32px); padding: 14px 28px; border-radius: 99px; background: var(--blue); color: #fff; font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; text-decoration: none; }
+a.soon { transition: transform .32s var(--land), background-color .2s; } a.soon:hover { background: #1257cb; } a.soon:active { transform: scale(.965); transition-duration: .09s; }
 
 /* The stage reaches past the first screen, so the waves run on under the fold. Everything in .stage-still is the picture
    that stands until js/scenes/hero.js draws, and stays for reduced motion. The h is whole on every first screen. */
 .stage { position: relative; margin-top: clamp(16px, 3.2svh, 32px); height: clamp(560px, 86svh, 940px); overflow: clip; }
 .stage-still, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.well { position: absolute; inset: 6px 0; background: var(--well); }
+.well { position: absolute; inset: 6px 0; background: radial-gradient(ellipse 62% 74% at 50% 34%, var(--well) 42%, var(--rim)); }   /* the full blue stands behind the h and opens towards the sides */
 .stage-h { position: absolute; left: 50%; top: 30%; height: 37%; width: auto; aspect-ratio: 1; max-width: none; transform: translate(-50%, -50%); }
 .sheets { position: absolute; inset: 0; }
 .sheets.tall { display: none; }
 @media (max-width: 700px) { .sheets.wide { display: none; } .sheets.tall { display: block; } .stage-h { top: 27.5%; height: 33%; } }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .layer use { fill: none; }
-.cast { stroke-opacity: var(--cast); } .lift { stroke: #a6dcff; stroke-opacity: var(--lift); }
+.cast { stroke-opacity: var(--cast); } .lift { stroke: #a2ccff; stroke-opacity: var(--lift); }
 .c0 { stroke: var(--c0); } .c1 { stroke: var(--c1); } .c2 { stroke: var(--c2); } .c3 { stroke: var(--c3); }
 .s0 { fill: var(--w0); } .s1 { fill: var(--w1); } .s2 { fill: var(--w2); } .s3 { fill: var(--w3); }
 
 /* words */
 .part { padding-block: var(--gap); }
 .hero + .part { padding-top: calc(var(--gap) * .55); }
-h2 { font-size: clamp(2.125rem, 1.4rem + 2.9vw, 3.75rem); }
+h2 { font-size: clamp(2.125rem, 1.35rem + 3vw, 4rem); }
 h2.big { text-align: center; }
 h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; line-height: 1.15; }
-.words p, .after p { margin-top: 16px; color: var(--soft); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); line-height: 1.5; }
+.words p, .after p { margin-top: 18px; color: var(--soft); font-size: clamp(1.0625rem, .98rem + .42vw, 1.4375rem); line-height: 1.5; }
 .after { max-width: 42rem; margin: clamp(56px, 8vw, 104px) auto 0; text-align: center; }
 
 /* The phone: whole, straight on. --pw is its width. The screen is the app's own picture, 1320 by 2868. */
@@ -93,12 +97,12 @@ h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; 
 .step.pair:nth-child(2) .words { align-self: end; padding-bottom: 28px; } .step.pair:nth-child(3) .words { align-self: start; padding-top: 28px; }
 .steps { row-gap: 0; } .step .phone { margin-block: clamp(36px, 4.5vw, 64px); }
 
-.duo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(40px, 9vw, 132px); }
+.duo { display: grid; grid-template-columns: minmax(0, 34rem) auto; justify-content: center; align-items: center; gap: clamp(36px, 6.4vw, 104px); }
 
 /* A pinned scene. Only with motion; otherwise it stands in the page like every other part. */
 .scene { position: relative; padding-block: var(--gap); }
-.scene .phone { --pw: min(340px, 62vw, 37.5svh); }
-.motion .scene:not(.flat) { height: 330svh; padding-block: 0; }
+.scene .phone { --pw: min(520px, 62vw, 36.9svh); }   /* four fifths of the window's height */
+.motion .scene:not(.flat) { height: 300svh; padding-block: 0; }
 .motion .scene:not(.flat) .pin { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; padding-top: 56px; overflow: clip; }
 .motion .scene[data-scene=jobs] .duo { align-items: start; }
 .motion .scene[data-scene=jobs] .words { padding-top: clamp(24px, 7svh, 84px); }
@@ -165,12 +169,14 @@ h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; 
 .facts p { color: var(--soft); }
 .info .after { margin-top: clamp(40px, 5vw, 64px); }
 
-/* The end: the waves come back from below and carry on into the foot of the page. */
-.end { position: relative; height: clamp(760px, 118svh, 1100px); overflow: clip; }
-.end .s0 { fill: var(--w1); } .end .s1 { fill: var(--w2); } .end .s2 { fill: var(--w3); } .end .s3 { fill: var(--well); }
-.end-words { position: absolute; inset: auto 0 clamp(72px, 13svh, 128px); display: grid; justify-items: center; gap: clamp(8px, 2svh, 24px); }
-.end-h { width: clamp(200px, 38svh, 340px); height: auto; }
-.soon.light { margin-top: 0; background: #fff; color: #1662e0; }
+/* The end: the opening's waves once more, light, with the full blue only behind the h and the page's white around them. */
+.end { --mid: #4b8df5; --w1: #e6f0ff; --w2: #cde1ff; --w3: #a9cbff; --rim: #8dbbff; --c0: #a9c9fb; --c1: #8db6f8; --c2: #6ea3f6; --c3: #3f82ee; }
+.end .stage { margin-top: 0; }
+.end .well { background: radial-gradient(ellipse 36% 46% at 50% 32%, var(--blue) 34%, var(--mid) 66%, var(--rim)); }
+.end-more { padding-block: clamp(8px, 2svh, 24px) clamp(72px, 9vw, 120px); text-align: center; }
+.end-more .soon { margin-top: 0; }
+@media (prefers-color-scheme: dark) { .end { --mid: #1a55bd; --w1: #101c36; --w2: #132a58; --w3: #173c84; --rim: #1a4596; --c0: #02060f; --c1: #040c1f; --c2: #061737; --c3: #07225a; } }
+@media (max-width: 700px) { .end .well { background: radial-gradient(ellipse 74% 34% at 50% 30%, var(--blue) 34%, var(--mid) 68%, var(--rim)); } }
 
 .foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-block: 28px; font-size: .9375rem; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-inline: -8px; }
@@ -205,9 +211,9 @@ h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; 
   .step.pair:nth-child(3) .words { margin-bottom: 72px; } .step.pair:nth-child(2) .phone { margin-bottom: 32px; }
   .duo { gap: 40px; }
   .facts li { grid-template-columns: minmax(0, 1fr); padding-block: 24px; }
-  .motion .scene .duo { gap: clamp(20px, 4svh, 40px); }
+  .motion .scene .duo { gap: clamp(16px, 2.6svh, 28px); }
   .motion .scene[data-scene=jobs] .words { padding-top: 0; }
-  .motion .scene .phone { --pw: min(62vw, 28svh); }
+  .motion .scene .phone { --pw: min(68vw, calc((100svh - 252px) / 2.2)); }
   .motion .scene .words p { margin-top: 10px; font-size: 1rem; }
 }
 @media (max-width: 360px) { .bar nav a { padding-inline: 5px; font-size: .875rem; } .bar nav { gap: 0; } .soon { padding-inline: 18px; font-size: 1rem; } }

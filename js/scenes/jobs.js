@@ -4,15 +4,15 @@ import { ease, mix, clamp } from '../motion.js';
 
 // Places in the real screen, 1320 by 2868
 export const APP = { w: 1320, h: 2868, x: 48, cw: 1224, tops: [371, 817, 1263, 1709, 2155], body: 266, card: 408, round: 74, list: [352, 2600] };
-const COMING = [2, 1, 0], FLIGHTS = [[.02, .4], [.29, .67], [.56, .94]];   // card numbers, newest is 0; when each one flies
+const COMING = [1, 0], FLIGHTS = [[.03, .52], [.44, .93]];   // card numbers, newest is 0; when each one flies
 
 // Everything the picture depends on: how far (p) and the measured places. Same input, same picture.
 export function state(p, { u, screen, pile, side }) {
   p = clamp(p);
-  const room = FLIGHTS.map(([a, b]) => ease(p, a, mix(a, b, .8)));       // how far the list has moved down for each arrival
+  const room = FLIGHTS.map(([a, b]) => ease(p, mix(a, b, .5), b));       // the list makes room only as the card comes down on it, so no hole shows
   const gone = FLIGHTS.map(([a, b]) => ease(p, a, mix(a, b, .7)));
   return APP.tops.map((_, i) => {
-    const n = COMING.indexOf(i), newer = COMING.reduce((s, c, k) => s + (c < i ? room[k] : 0), i > 3 ? 1 : 0);
+    const n = COMING.indexOf(i), newer = COMING.reduce((s, c, k) => s + (c < i ? room[k] : 0), Math.max(0, i - COMING.length));
     const slotY = screen.y + (APP.tops[0] + newer * (APP.tops[1] - APP.tops[0])) * u, slotX = screen.x + APP.x * u;
     if (n < 0) return { x: slotX, y: slotY, scale: 1, turn: 0, lift: 0, band: 1, order: 1 };
     const [a, b] = FLIGHTS[n], t = ease(p, a, b), wait = n - gone.slice(0, n).reduce((s, v) => s + v, 0), arc = Math.sin(Math.PI * t);
