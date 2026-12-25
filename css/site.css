@@ -10,14 +10,14 @@
   --tint: #f2f6fd;
   /* the waves: sheets from the page inwards, the shadow under each, and the light they throw back */
   --w0: var(--page); --w1: #bcd9ff; --w2: #7db3fb; --w3: #4488f2; --well: #1662e0;
-  --c0: #3f86ee; --c1: #2f78e8; --c2: #1c62d8; --c3: #0a3f9f; --cast: .062; --lift: .022;
+  --c0: #3f86ee; --c1: #2f78e8; --c2: #1c62d8; --c3: #0a3f9f; --cast: .021; --lift: .013;
   --edge: clamp(20px, 5vw, 64px);
   --gap: clamp(88px, 13vw, 176px);
   --land: cubic-bezier(.16, .84, .28, 1);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --link: #7fb0ff; --page: #0b0d12; --ink: #f4f6fa; --soft: #aab4c6; --line: #252b38; --tint: #131822; --w1: #14305f; --w2: #17428f; --w3: #1853bf; --c0: #02060f; --c1: #040c1f; --c2: #061737; --c3: #07225a; --cast: .085; --lift: .012; }
+  :root { --link: #7fb0ff; --page: #0b0d12; --ink: #f4f6fa; --soft: #aab4c6; --line: #252b38; --tint: #131822; --w1: #14305f; --w2: #17428f; --w3: #1853bf; --c0: #02060f; --c1: #040c1f; --c2: #061737; --c3: #07225a; --cast: .036; --lift: .007; }
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -59,7 +59,7 @@ p { text-wrap: pretty; }
 @media (max-width: 700px) { .sheets.wide { display: none; } .sheets.tall { display: block; } .stage-h { top: 27.5%; height: 33%; } }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .layer use { fill: none; }
-.cast { stroke-opacity: var(--cast); } .lift { stroke: #fff; stroke-opacity: var(--lift); }
+.cast { stroke-opacity: var(--cast); } .lift { stroke: #a6dcff; stroke-opacity: var(--lift); }
 .c0 { stroke: var(--c0); } .c1 { stroke: var(--c1); } .c2 { stroke: var(--c2); } .c3 { stroke: var(--c3); }
 .s0 { fill: var(--w0); } .s1 { fill: var(--w1); } .s2 { fill: var(--w2); } .s3 { fill: var(--w3); }
 
@@ -79,8 +79,9 @@ h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; 
 .glass img { width: 100%; height: 100%; }
 .glass::after { content: ""; position: absolute; left: 50%; top: 1.5%; width: 28.4%; aspect-ratio: 125 / 37; border-radius: 99px; background: #000; transform: translateX(-50%); }
 
-.steps { list-style: none; padding: 0; margin: clamp(56px, 7vw, 96px) auto 0; max-width: 860px; display: grid; gap: clamp(72px, 9vw, 128px); counter-reset: step; }
-.step { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: clamp(32px, 7vw, 104px); counter-increment: step; }
+.steps { list-style: none; padding-block: 0; margin: clamp(56px, 7vw, 96px) auto 0; display: grid; gap: clamp(72px, 9vw, 128px); counter-reset: step; }
+.step { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: clamp(32px, 7vw, 104px); }
+.step h3 { counter-increment: step; }
 .step h3::before { content: counter(step); display: block; margin-bottom: 14px; color: var(--link); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; }
 /* steps 2 and 3 share the letter's screen: two texts, one phone */
 .steps { grid-template-columns: 1fr auto; column-gap: clamp(32px, 7vw, 104px); }
@@ -101,13 +102,17 @@ h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; 
 .motion .scene[data-scene=jobs] .duo { align-items: start; }
 .motion .scene[data-scene=jobs] .words { padding-top: clamp(24px, 7svh, 84px); }
 
+/* what the pictures are, said small */
+.note { margin-top: clamp(20px, 3vw, 36px); text-align: center; color: var(--soft); font-size: .875rem; line-height: 1.45; }
+.motion .scene[data-scene=apply]:not(.flat) .note { position: absolute; z-index: 3; left: max(var(--edge), calc(50% - 560px + var(--edge))); bottom: clamp(20px, 5svh, 48px); width: auto; margin: 0; padding: 0; text-align: left; }
+
 /* Scenes 2 and 3. .mount holds the moving part; the words stay the page's own. Until the scene runs, its first picture stands in its place. */
 .mount { display: none; }
 .motion .scene:not(.flat) .mount { display: block; position: absolute; inset: 56px 0 0; }
 .motion .scene[data-scene=apply]:not(.flat) { height: 500svh; }
 .motion .scene[data-scene=apply]:not(.flat) .steps { position: absolute; inset: 56px 0 0; display: block; max-width: none; margin: 0; padding: 0; }
 .motion .scene[data-scene=apply]:not(.flat) .step { display: block; }
-.motion .scene[data-scene=apply]:not(.flat) .step .words { position: absolute; z-index: 3; left: 7.5%; top: 32%; width: 32%; padding: 0; }
+.motion .scene[data-scene=apply]:not(.flat) .step .words { position: absolute; z-index: 3; left: max(var(--edge), calc(50% - 560px + var(--edge))); top: 32%; width: min(32%, 420px); padding: 0; }
 .motion .scene[data-scene=apply]:not(.flat) h3 { font-size: clamp(2.125rem, 1.2rem + 2.7vw, 3.75rem); letter-spacing: -.025em; line-height: 1.08; }
 .motion .scene:not(.flat, .live) .step + .step .say, .motion .scene:not(.flat, .live) .say + .say { opacity: 0; }
 .motion .scene[data-scene=apply]:not(.flat) .phone { display: none; }
@@ -130,6 +135,7 @@ h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; 
 .paper-label { position: absolute; z-index: 2; transform: translateX(-50%); color: var(--soft); font-size: .9375rem; white-space: nowrap; }
 @media (max-width: 979px) {
   .motion .scene[data-scene=apply]:not(.flat) .step .words { left: var(--edge); top: 18px; width: calc(100% - 2 * var(--edge)); max-width: none; text-align: center; }
+  .motion .scene[data-scene=apply]:not(.flat) .note { left: 0; right: 0; bottom: 14px; text-align: center; }
   .motion .scene[data-scene=apply]:not(.flat) .step .words p { max-width: 27rem; margin: 8px auto 0; font-size: 1.0625rem; line-height: 1.42; }
   .motion .scene[data-scene=apply]:not(.flat) .step h3 { font-size: 1.75rem; } .motion .scene[data-scene=apply]:not(.flat) .step h3::before { display: none; }
   .motion .scene[data-scene=apply]:not(.flat, .live) .step:first-child .phone { --pw: calc(.88 * min((100svh - 298px) * .469, 78vw, 365px)); left: 50%; top: calc(200px + (100svh - 298px) / 2); }
@@ -142,7 +148,7 @@ h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; 
 .job > i { position: absolute; inset: 0; display: block; }
 .job .job-shadow { border-radius: var(--r); box-shadow: 0 18px 38px -8px rgb(14 45 112 / .28), 0 3px 9px rgb(14 45 112 / .12); }
 .job .job-band { top: calc(var(--body) - var(--r)); overflow: hidden; border-radius: 0 0 var(--r) var(--r); }
-.job .job-band b { position: absolute; inset: var(--r) 0 0; will-change: transform; }
+.job .job-band b { position: absolute; inset: var(--r) 0 0; border-radius: 0 0 var(--r) var(--r); will-change: transform; }
 .job .job-band b::before { content: ""; position: absolute; inset: calc(var(--r) * -1) 0 100%; background: #e5f7e9; }
 .job .job-body { bottom: auto; height: var(--body); --low: 0; border-radius: var(--r) var(--r) calc(var(--r) * var(--low)) calc(var(--r) * var(--low)); }
 
@@ -199,7 +205,7 @@ h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; 
   .motion .scene .phone { --pw: min(62vw, 28svh); }
   .motion .scene .words p { margin-top: 10px; font-size: 1rem; }
 }
-@media (max-width: 360px) { .bar nav a { padding-inline: 5px; font-size: .875rem; } .bar nav { gap: 0; } }
+@media (max-width: 360px) { .bar nav a { padding-inline: 5px; font-size: .875rem; } .bar nav { gap: 0; } .soon { padding-inline: 18px; font-size: 1rem; } }
 
 /* Words and pictures rise softly as they come into view, tied to the scrolling. Browsers without this show them in place. */
 @supports (animation-timeline: view()) {

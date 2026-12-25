@@ -19,8 +19,10 @@ export function state(p, { u, screen, pile, side }) {
     const from = side
       ? { x: pile.x + wait * pile.step, y: slotY + 14, scale: pile.scale }                         // phones: a row coming in from the right
       : { x: pile.x + wait * 9, y: pile.y - wait * 17, scale: pile.scale * (1 - wait * .045) };    // wide screens: a pile under the words
-    return { x: mix(from.x, slotX, t), y: mix(from.y, slotY, t) - arc * (side ? 6 : 34), scale: mix(from.scale, 1, t), turn: (side ? 1.6 : -2.4) * arc,
-      lift: mix(1, 0, ease(p, mix(a, b, .5), b)), band: ease(p, mix(a, b, .3), mix(a, b, .95)), order: 9 - n };
+    // Beside the words a card first glides across below them and then rises into the list, so it never covers a line.
+    const tx = side ? t : ease(p, a, mix(a, b, .74)), ty = side ? t : ease(p, mix(a, b, .34), b);
+    return { x: mix(from.x, slotX, tx), y: mix(from.y, slotY, ty) - (side ? arc * 6 : 0), scale: mix(from.scale, 1, t), turn: (side ? 1.6 : -2.4) * arc,
+      lift: mix(1, 0, ease(p, mix(a, b, .5), b)), band: ease(p, mix(a, b, .3), mix(a, b, .95)), order: p > a ? 10 + n : 6 - n };   // waiting: the next to go lies on top; on its way: over everything
   });
 }
 
@@ -55,7 +57,7 @@ export function mount(el, { images }) {
       const { c, shadow, band, body } = cards[i];
       c.style.transform = `translate3d(${s.x.toFixed(2)}px,${s.y.toFixed(2)}px,0) rotate(${s.turn.toFixed(3)}deg) scale(${s.scale.toFixed(4)})`;
       c.style.zIndex = s.order; shadow.style.opacity = s.lift.toFixed(3); shadow.style.height = `calc(var(--body) + (100% - var(--body)) * ${s.band.toFixed(3)})`;
-      band.style.transform = `translate3d(0,${((s.band - 1) * 101).toFixed(2)}%,0)`; body.style.setProperty('--low', (1 - ease(s.band, .1, .9)).toFixed(3));
+      band.style.transform = `translate3d(0,${((s.band - 1) * 100).toFixed(2)}%,0)`; body.style.setProperty('--low', (1 - ease(s.band, .1, .9)).toFixed(3));
     });
   }
   resize(); return { draw, resize, destroy() { layer.remove(); cover.remove(); } };

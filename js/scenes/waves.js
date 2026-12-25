@@ -3,9 +3,9 @@ import { ease, mix } from '../motion.js';
 export function mountTop(el) {
   const layers = [...el.querySelectorAll('.layer')], h = el.querySelector('.stage-h');
   return { resize() {}, draw(p) {
-    // The nearest sheet, the page itself, lifts first and farthest; the h stays behind for a moment.
-    for (const l of layers) l.style.transform = `translate3d(0,${(-(3 - l.dataset.depth) * 5.5 * p).toFixed(3)}%,0)`;
-    h.style.transform = `translate(-50%,-50%) translate3d(0,${(p * 34).toFixed(3)}%,0)`;
+    // The nearest sheet, the page itself, scrolls as it is; every sheet behind it, and the h, stays back a little more.
+    for (const l of layers) l.style.transform = `translate3d(0,${(l.dataset.depth * 2.2 * p).toFixed(3)}%,0)`;
+    h.style.transform = `translate(-50%,-50%) translate3d(0,${(p * 30).toFixed(3)}%,0)`;
   }, destroy() { for (const l of layers) l.style.transform = ''; h.style.transform = ''; } };
 }
 export function mountEnd(el) {
