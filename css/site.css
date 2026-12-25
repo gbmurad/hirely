@@ -92,16 +92,49 @@ h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; 
 .steps { row-gap: 0; } .step .phone { margin-block: clamp(36px, 4.5vw, 64px); }
 
 .duo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(40px, 9vw, 132px); }
-.resume .duo { max-width: 1040px; }
-.resume .phone { --pw: min(320px, 66vw, 40svh); }
 
 /* A pinned scene. Only with motion; otherwise it stands in the page like every other part. */
 .scene { position: relative; padding-block: var(--gap); }
 .scene .phone { --pw: min(340px, 62vw, 37.5svh); }
-.motion .scene { height: 330svh; padding-block: 0; }
-.motion .scene .pin { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; padding-top: 56px; overflow: clip; }
+.motion .scene:not(.flat) { height: 330svh; padding-block: 0; }
+.motion .scene:not(.flat) .pin { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; padding-top: 56px; overflow: clip; }
 .motion .scene[data-scene=jobs] .duo { align-items: start; }
 .motion .scene[data-scene=jobs] .words { padding-top: clamp(24px, 7svh, 84px); }
+
+/* Scenes 2 and 3. .mount holds the moving part; the words stay the page's own. Until the scene runs, its first picture stands in its place. */
+.mount { display: none; }
+.motion .scene:not(.flat) .mount { display: block; position: absolute; inset: 56px 0 0; }
+.motion .scene[data-scene=apply]:not(.flat) { height: 500svh; }
+.motion .scene[data-scene=apply]:not(.flat) .steps { position: absolute; inset: 56px 0 0; display: block; max-width: none; margin: 0; padding: 0; }
+.motion .scene[data-scene=apply]:not(.flat) .step { display: block; }
+.motion .scene[data-scene=apply]:not(.flat) .step .words { position: absolute; z-index: 3; left: 7.5%; top: 32%; width: 32%; padding: 0; }
+.motion .scene[data-scene=apply]:not(.flat) h3 { font-size: clamp(2.125rem, 1.2rem + 2.7vw, 3.75rem); letter-spacing: -.025em; line-height: 1.08; }
+.motion .scene:not(.flat, .live) .step + .step .say, .motion .scene:not(.flat, .live) .say + .say { opacity: 0; }
+.motion .scene[data-scene=apply]:not(.flat) .phone { display: none; }
+.motion .scene[data-scene=apply]:not(.flat, .live) .step:first-child .phone { --pw: calc(.88 * min((100svh - 158px) * .469, 36vw, 365px)); display: block; position: absolute; left: 65%; top: calc(60px + (100svh - 158px) / 2); margin: 0; transform: translate(-50%, -50%); }
+.motion .scene[data-scene=resumes]:not(.flat) { height: 320svh; }
+.motion .scene[data-scene=resumes]:not(.flat) .duo { position: absolute; inset: 56px 0 auto; display: block; padding-top: clamp(16px, 4svh, 44px); text-align: center; }
+.motion .scene[data-scene=resumes]:not(.flat) .words { max-width: none; }
+.motion .scene[data-scene=resumes]:not(.flat) .says { position: relative; height: 3em; margin-top: 12px; }
+.motion .scene[data-scene=resumes]:not(.flat) .say { position: absolute; inset: 0 0 auto; max-width: 34rem; margin-inline: auto; }
+.motion .scene[data-scene=resumes]:not(.flat) .phone { --pw: min(300px, 62vw, 27svh); margin: 24px auto 0; }
+.live[data-scene=resumes] .phone { display: none; }
+.say { will-change: transform, opacity; }
+.hirely-scene { position: absolute; inset: 0; overflow: clip; }
+.hirely-scene .scene-copy { display: none; }
+.scene-space { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 50%; transform-style: preserve-3d; }
+.apply-device { position: absolute; left: 0; top: 0; border-radius: 61px; box-shadow: 9px 23px 48px -14px #15305b30, 2px 5px 10px #12234025; will-change: transform; backface-visibility: hidden; }
+.scene-wave { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.scene-description { display: none; }
+.resume-page { position: absolute; left: 0; top: 0; border-radius: 3px; box-shadow: 8px 15px 26px -8px #152c512d, 1px 2px 4px #14243f1c; will-change: transform; backface-visibility: hidden; }
+.paper-label { position: absolute; z-index: 2; transform: translateX(-50%); color: var(--soft); font-size: .9375rem; white-space: nowrap; }
+@media (max-width: 979px) {
+  .motion .scene[data-scene=apply]:not(.flat) .step .words { left: var(--edge); top: 18px; width: calc(100% - 2 * var(--edge)); max-width: none; text-align: center; }
+  .motion .scene[data-scene=apply]:not(.flat) .step .words p { max-width: 27rem; margin: 8px auto 0; font-size: 1.0625rem; line-height: 1.42; }
+  .motion .scene[data-scene=apply]:not(.flat) .step h3 { font-size: 1.75rem; } .motion .scene[data-scene=apply]:not(.flat) .step h3::before { display: none; }
+  .motion .scene[data-scene=apply]:not(.flat, .live) .step:first-child .phone { --pw: calc(.88 * min((100svh - 298px) * .469, 78vw, 365px)); left: 50%; top: calc(200px + (100svh - 298px) / 2); }
+}
+.intro { padding-bottom: 0; } .motion .intro { padding-bottom: 24px; } .outro { padding-top: clamp(56px, 7vw, 96px); } .outro .after { margin-top: 0; }
 
 .jobs-layer { position: absolute; inset: 0; pointer-events: none; }
 .jobs-cover { position: absolute; inset-inline: 0; background: #f2f2f7; }
