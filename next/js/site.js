@@ -4,11 +4,10 @@ import { clamp } from './motion.js';
 const wants = matchMedia('(prefers-reduced-motion: no-preference)');
 // how to start each scene, and the pictures it needs first
 const SCENES = {
-  top: async () => (await import('./scenes/waves.js')).mountTop,
+  top: async () => (await import('./scenes/top.js')).mount,
   apply: async () => (await import('./scenes/worded.js')).mountApply,
   resumes: async () => (await import('./scenes/worded.js')).mountResumes,
   jobs: async () => (await import('./scenes/jobs.js')).mount,
-  end: async () => (await import('./scenes/waves.js')).mountEnd,
 };
 // whole app screens, drawn by the scenes at full size
 const PICTURES = { apply: ['pick', 'cards', 'letter', 'send', 'pressing', 'checked', 'sent'], resumes: ['styles', 'letter'] }, loaded = {};

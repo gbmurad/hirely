@@ -43,7 +43,7 @@ function opening(p,w,screen){
   const reach=Math.min(.61*sw,Math.max(0,Math.min(cx,w-cx)-sw*.51-15));
   return cards.map(({rect:[x,y,rw,rh]},i)=>{
     const chosen=i===2,sign=i===0?1:-1;
-    const depth=chosen?(52+124*pick)*(1-land):(36+38*spread)*(1-sink);
+    const depth=chosen?(52+124*pick)*(1-land):0;
     const cw=sw*rw/1320*(chosen?1:.91),ch=cw*rh/rw;
     const pose={x:cx+(chosen?0:sign*reach*spread*(1-sink)),
       y:cy+sw*(chosen?-.055*pick:.49+i*.26)*(1-(chosen?land:sink)),
@@ -51,19 +51,10 @@ function opening(p,w,screen){
     const lifted=corners(pose,1200,[cx,cy]);
     const target=[[x,y],[x+rw,y],[x+rw,y+rh],[x,y+rh]].map(([u,v])=>map.at(u/1320,v/2868));
     const quad=chosen?lifted.map((pt,j)=>pt.map((k,l)=>mix(k,target[j][l],land))):lifted;
-    return {quad,depth,opacity:1-(chosen?smooth(p,.134,.166):smooth(p,.071+i*.009,.132+i*.009))};
+    return {quad,depth,opacity:chosen?1-smooth(p,.134,.166):p<.165?1:0};   // the others never fade: they are gone once they lie behind the phone
   });
 }
 
-// One wave as wide as the page. It rises from below behind the phone, so no end of it is ever in view.
-export function waveAt(p,width,height,screen){
-  const origin=plane(screen).at(145/1320,613/2868),[x,y]=origin;
-  const t=ease(p,.835,1),k=.00039*402/Math.max(402,width),s=-.62;
-  const edge=dx=>y+.44*(Math.cos(s)-Math.sqrt(1-(Math.sin(s)+dx*k)**2))/k;
-  const rest=Array.from({length:49},(_,i)=>{const u=-80+(width+160)*i/48;return [u,edge(u-x)];});
-  const below=height+40-Math.min(...rest.map(q=>q[1]));
-  return {origin,rim:rest.map(([u,w])=>[u,w+below*(1-t)]),opacity:t>0?1:0};
-}
 export function state(p,width,height,row){
   p=clamp(p);
   const q=geometry(p,width,height,row),mobile=width<980;
@@ -75,10 +66,10 @@ export function state(p,width,height,row){
     cards:opening(p,width,q.screen),press:.025*pulse(p,.12,.17),
     screens:[-first,1-first-second,1-second,-receipt,1-receipt],
     letter:letterLines.map((_,i)=>smooth(p,.275+i*.0055,.302+i*.0055)),
-    rows:ticks.map((_,i)=>smooth(p,.537+i*.035,.578+i*.035)),
+    busy:smooth(p,.722,.745),
     ticks:[.561,.598,.636,.679,.76].map(a=>smooth(p,a,a+.03)),
     submit:smooth(p,.668,.716),spin:360*phase(p,.695,.785),
-    shift:60*smooth(p,.755,.79),wave:waveAt(p,width,height,q.screen)};
+    shift:60*smooth(p,.755,.79)};
 }
 
 function clip(g,x,y,w,h,paint){
@@ -90,32 +81,24 @@ function piece(g,images,[name,x,y,w,h],dx,dy,scale=1){
 }
 function checklist(g,s,images){
   const dy=s.shift,progress=dy/60;
-  // Carry the entire lower stack, including its shadow, under the shortening
-  // message. The fifth line and its spinner share this coordinate system.
   g.save();g.translate(0,-dy);
   g.drawImage(images.send,0,0,1320,2868);
   if(dy)g.drawImage(images.send,0,2866,1320,2,0,2868,1320,dy);
   for(let i=0;i<5;i++){
-    const y=948+126*i,r=s.rows[i],k=s.ticks[i];
+    const y=948+126*i,k=s.ticks[i],row=[230,y-48,945,96],wipe=(t,from)=>{if(t>0)clip(g,230,y-48,945*t,96,()=>piece(g,images,from,230,y-48));};
     g.fillStyle='#fff';g.fillRect(119,y-49,1065,98);
-    // The white tray and separators remain stationary relative to the rows.
-    // Reveal the actual row text, with a short lead-in to avoid a hard cut.
-    clip(g,230,y-48,945*r,96,()=>{
-      const dx=230+24*(1-r);
-      const normal=i<3?['send',230,y-48,945,96]:['pressing',230,y-48-495,945,96];
-      const done=i===4?crops.finalRow:['pressing',230,y-48-495,945,96];
-      piece(g,images,normal,dx,y-48);
-      if(i===2||i===4)clip(g,230,y-48,945*k,96,()=>piece(g,images,done,dx,y-48));
-    });
-    if(i===4&&k<1){
+    // waiting, then at work (only the last one), then done: the app's own three ways to write a row
+    piece(g,images,['send',...row],230,y-48);
+    if(i===4)wipe(s.busy,['pressing',230,y-48-495,945,96]);
+    if(i===2||i===3)wipe(k,['pressing',230,y-48-495,945,96]);
+    if(i===4)wipe(k,crops.finalRow);
+    // the open circle of a waiting row
+    const open=(1-k)*(i===4?1-s.busy:1),spin=i===4?s.busy*(1-k):0;
+    if(open>0)piece(g,images,['send',126,1278,96,96],174-48*open,y-48*open,open);
+    if(spin>0){
       g.save();g.translate(174,y);g.rotate(s.spin*Math.PI/180);
-      const scale=r*(1-k);
-      if(scale>0)piece(g,images,crops.spinner,-29*scale,-29*scale,scale);
+      piece(g,images,crops.spinner,-29*spin,-29*spin,spin);
       g.restore();
-    }
-    if(i===2&&k<1){
-      const scale=r*(1-k);
-      if(scale>0)piece(g,images,['send',145,1171,58,58],174-29*scale,y-29*scale,scale);
     }
     if(k>0)piece(g,images,ticks[i],174-48*k,y-48*k,k);
   }
@@ -174,27 +157,18 @@ function paintScreen(g,s,images){
   rounded(g,472,42,376,110,55,'#000');
 }
 
-function paintWave(g,v,width,height){
-  g.clearRect(0,0,width,height);if(!v.opacity)return;
-  const top=Math.min(...v.rim.map(q=>q[1])),grad=g.createLinearGradient(0,top,0,height),css=getComputedStyle(g.canvas);
-  // The last colour is the page itself, so the next part follows without a line.
-  ['--wave-0','--wave-1','--page'].forEach((c,i)=>grad.addColorStop([0,.52,1][i],css.getPropertyValue(c).trim()));
-  g.beginPath();for(const [u,w] of v.rim)g.lineTo(u,w);
-  g.lineTo(width+80,height+80);g.lineTo(-80,height+80);g.closePath();g.fillStyle=grad;g.fill();
-}
-
 export function mount(el,{images={},reduced=false,phoneRow=null}={}){
   if(reduced)return reducedList(el,stills,images);
   const root=element('div','hirely-scene apply-scene',el);
   const copy=makeCaptions(root,'01 / AUTO APPLY',lines);
   const stage=element('div','apply-stage',root);
   stage.setAttribute('aria-hidden','true');
-  const sheet=element('canvas','scene-wave',stage);
+  const behind=cards.slice(0,2).map(()=>element('canvas','job-plane',stage));
   const phone=createPhone(stage,phoneRow);
-  const jobs=cards.map(()=>element('canvas','job-plane',stage));
+  const jobs=[...behind,element('canvas','job-plane',stage)];
   const status=element('p','scene-description',root);
   status.textContent='Hirely writes a letter for the Tandlewick barista role, checks the application and submits it. The confirmation includes a follow-up reminder.';
-  let width,height,ctx,back,last=null,dead=false,hasWave=false;
+  let width,height,ctx,last=null,dead=false;
   function draw(p){
     p=clamp(p);if(dead||last===p)return;
     const s=state(p,width,height,phoneRow);
@@ -204,10 +178,6 @@ export function mount(el,{images={},reduced=false,phoneRow=null}={}){
       if(!phoneRow&&last!==null&&((last<.12&&p<.12)||(last> .849&&p>.849)))return;
       paintScreen(g,s,images);
     });
-    if(s.wave.opacity||hasWave){
-      paintWave(back,phoneRow?waveAt(p,width,height,screen):s.wave,width,height);
-      hasWave=s.wave.opacity>0;
-    }
     jobs.forEach((c,i)=>{
       const {opacity,quad}=s.cards[i];
       c.style.opacity=opacity;
@@ -221,7 +191,6 @@ export function mount(el,{images={},reduced=false,phoneRow=null}={}){
     width=Math.max(1,r.width);height=Math.max(1,r.height);
     const density=Math.min(2,globalThis.devicePixelRatio||1);
     ctx=phone.resize(width,height,density);
-    back=canvasSize(sheet,width,height,density);
     jobs.forEach((c,i)=>{
       const {key,rect}=cards[i],w=rect[2]/3,h=rect[3]/3;
       const g=canvasSize(c,w,h,density);
