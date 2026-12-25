@@ -33,10 +33,11 @@ export function bounds(points) {
     top: Math.min(...points.map(p => p[1])), bottom: Math.max(...points.map(p => p[1]))};
 }
 export function captionState(p, changes, count) {
+  const slide=(a,b)=>{const u=phase(p,a,b);return u*u*(3-2*u);};
   return Array.from({length:count}, (_,i) => {
     const previous=changes[i-1],next=changes[i];
-    const enter=previous?ease(p,(previous[0]+previous[1])/2,previous[1]):1;
-    const exit=next?ease(p,next[0],(next[0]+next[1])/2):0;
+    const enter=previous?slide((previous[0]+previous[1])/2,previous[1]):1;
+    const exit=next?slide(next[0],(next[0]+next[1])/2):0;
     return {opacity:enter*(1-exit),y:18*(1-enter)-18*exit};
   });
 }

@@ -11,7 +11,7 @@ const SCENES = {
   end: async () => (await import('./scenes/waves.js')).mountEnd,
 };
 // whole app screens, drawn by the scenes at full size
-const PICTURES = { apply: ['pick', 'letter', 'send', 'jobs'], resumes: ['styles', 'letter'] }, loaded = {};
+const PICTURES = { apply: ['pick', 'cards', 'letter', 'send', 'pressing', 'checked', 'sent'], resumes: ['styles', 'letter'] }, loaded = {};
 const picture = name => loaded[name] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), no); i.onerror = no; i.src = `img/screen-${name}.webp`; });
 const slots = [...document.querySelectorAll('[data-scene]')].map(section => ({ section, name: section.dataset.scene, from: section.dataset.from || 'pin',
   el: section.querySelector('.pin') || section, start: 0, travel: 1, target: 0, p: 0, scene: null, state: 'idle', near: false }));
@@ -61,4 +61,6 @@ function setup() {
 addEventListener('scroll', wake, { passive: true });
 new ResizeObserver(() => resize()).observe(document.body);
 addEventListener('resize', resize, { passive: true });
+// light to dark while the page is open: what the scenes painted has to be painted again
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { for (const s of slots) if (s.scene) { s.scene.resize(); s.fresh = true; } wake(); });
 wants.addEventListener('change', setup); setup();

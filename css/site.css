@@ -11,13 +11,14 @@
   /* the waves: sheets from the page inwards, the shadow under each, and the light they throw back */
   --w0: var(--page); --w1: #bcd9ff; --w2: #7db3fb; --w3: #4488f2; --well: #1662e0;
   --c0: #3f86ee; --c1: #2f78e8; --c2: #1c62d8; --c3: #0a3f9f; --cast: .021; --lift: .013;
+  --wave-0: #a0c9ff; --wave-1: #d5e9ff;
   --edge: clamp(20px, 5vw, 64px);
   --gap: clamp(88px, 13vw, 176px);
   --land: cubic-bezier(.16, .84, .28, 1);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --link: #7fb0ff; --page: #0b0d12; --ink: #f4f6fa; --soft: #aab4c6; --line: #252b38; --tint: #131822; --w1: #14305f; --w2: #17428f; --w3: #1853bf; --c0: #02060f; --c1: #040c1f; --c2: #061737; --c3: #07225a; --cast: .036; --lift: .007; }
+  :root { --link: #7fb0ff; --page: #0b0d12; --ink: #f4f6fa; --soft: #aab4c6; --line: #252b38; --tint: #131822; --w1: #14305f; --w2: #17428f; --w3: #1853bf; --c0: #02060f; --c1: #040c1f; --c2: #061737; --c3: #07225a; --cast: .036; --lift: .007; --wave-0: #1b4fae; --wave-1: #122c60; }
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -129,7 +130,11 @@ h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem); letter-spacing: -.02em; 
 .hirely-scene .scene-copy { display: none; }
 .scene-space { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 50%; transform-style: preserve-3d; }
 .apply-device { position: absolute; left: 0; top: 0; border-radius: 61px; box-shadow: 9px 23px 48px -14px #15305b30, 2px 5px 10px #12234025; will-change: transform; backface-visibility: hidden; }
-.scene-wave { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.apply-stage, .scene-wave { position: absolute; inset: 0; pointer-events: none; }
+.apply-stage { isolation: isolate; }
+.phone-plane, .job-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.job-plane { border-radius: 26px 26px 13px 13px; box-shadow: 5px 12px 28px -7px #0c2a5736, 1px 2px 6px #10244a14; will-change: transform, opacity; }
+.job-plane:last-child { box-shadow: 8px 22px 40px -8px #102f603d, 1px 3px 8px #10244a1a; }
 .scene-description { display: none; }
 .resume-page { position: absolute; left: 0; top: 0; border-radius: 3px; box-shadow: 8px 15px 26px -8px #152c512d, 1px 2px 4px #14243f1c; will-change: transform; backface-visibility: hidden; }
 .paper-label { position: absolute; z-index: 2; transform: translateX(-50%); color: var(--soft); font-size: .9375rem; white-space: nowrap; }

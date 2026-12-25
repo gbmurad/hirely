@@ -3,7 +3,7 @@ import {clamp,mix,ease,pulse,captionState,element,makeCaptions,updateCaptions,ca
 export const assets=Object.freeze({styles:'./assets/styles.png',letter:'./assets/letter.png'});
 export const rests=[0,.35,.67,1];
 export const lines=['Your experience. Your style.','One that feels like you.','Made to go together.'];
-export const crops=Object.freeze({resume:[476,1130,368,475],letter:[168,1018,984,1273]});
+export const crops=Object.freeze({resume:[476,2,368,475],letter:[168,1018,984,1273]});
 export const stills=[
   {title:lines[0],image:'styles',description:'Choose a résumé style for your experience.',alt:'A selection of real Hirely résumé styles, including Onyx.'},
   {title:lines[1],image:'styles',crop:crops.resume,description:'Onyx brings your experience into focus.',alt:'The Onyx résumé has a dark header and left column with a clear white body.'},
