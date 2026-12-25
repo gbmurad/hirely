@@ -9,8 +9,10 @@ export const stills=[
   {title:lines[1],image:'styles',crop:crops.resume,description:'Onyx brings your experience into focus.',alt:'The Onyx résumé has a dark header and left column with a clear white body.'},
   {title:lines[2],image:'letter',crop:crops.letter,description:'Your résumé and cover letter share the same design.',alt:'The matching Onyx cover letter for Tandlewick Coffee.'}
 ];
+// where the words above end; the page measures it
+export const words={end:0};
 export function state(p,width,height) {
-  p=clamp(p);const mobile=width<700,top=mobile?195:205;
+  p=clamp(p);const mobile=width<700,top=words.end?words.end+(mobile?14:20):mobile?195:205;
   const origin=[width/2,height/2],cy=top+(height-top-52)/2;
   const unit=Math.min((width-48)/1070,(height-top-70)/690,1.04);
   const open=ease(p,.035,.31),select=ease(p,.39,.67),pair=ease(p,.73,.96);

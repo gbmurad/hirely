@@ -12,8 +12,10 @@ const camera=[
   {p:.742,zoom:1,rx:0,ry:0},{p:.782,zoom:.956,rx:1,ry:5},
   {p:.85,zoom:.99,rx:0,ry:0},{p:1,zoom:.99,rx:0,ry:0}
 ];
+// where the words above end on narrow screens; the page measures it, because its lines differ in length and size
+export const words={end:0};
 export function geometry(p,width,height,row){
-  const mobile=width<980,top=mobile?Math.min(184,height*.23):60;
+  const mobile=width<980,top=mobile?(words.end?words.end+22:Math.min(184,height*.23)):60;
   const fit=Math.min((height-top-46)/972,width*(mobile?.78:.35)/456,.82);
   const x=width*(mobile?.5:.65),y=(top+height-46)/2;
   const {zoom,rx,ry}=poseTrack(p,camera),k=fit*zoom;
