@@ -1,6 +1,8 @@
 import {clamp,mix,ease,pulse,captionState,element,makeCaptions,updateCaptions,canvasSize,
-  transform,rounded,sourceImage,reducedList,corners,bounds} from './motion-core.js';
+  transform,sourceImage,reducedList,corners,bounds} from './motion-core.js';
 export const assets=Object.freeze({styles:'./assets/styles.png',letter:'./assets/letter.png'});
+// the twelve designs from left to right in the fan: strong and pale ones take turns, and the last one comes forward
+const order=['05','03','04','08','02','07','09','12','10','06','11','01'].map(n=>'resume-'+n);
 export const rests=[0,.35,.67,1];
 export const lines=['Your experience. Your style.','One that feels like you.','Made to go together.'];
 export const crops=Object.freeze({resume:[476,2,368,475],letter:[168,1018,984,1273]});
@@ -43,27 +45,6 @@ export function state(p,width,height) {
     captions:captionState(p,[[.37,.45],[.70,.78]],3),pair,
     labels:{opacity:ease(p,.92,.98),y:cy+finalH/2+28,left:width/2-dx,right:width/2+dx}};
 }
-function neutralPage(g,w,h,index) {
-  rounded(g,0,0,w,h,3,'#fff');
-  const pad=w*.09,ink='#8b929c',soft='#d8dce2',rule='#bec5ce';
-  const bar=(x,y,bw,bh,color)=>{g.fillStyle=color;g.fillRect(x,y,bw,bh);};
-  const variant=index%4,sidebar=variant===1,centered=variant===2;
-  if(sidebar)bar(0,0,w*.28,h,'#eef0f3');
-  if(variant===3)bar(0,0,w,h*.19,'#eff1f4');
-  const start=sidebar?w*.34:pad,right=w-pad;
-  bar(centered?w*.29:start,h*.085,w*(centered?.42:.49),h*.017,ink);
-  bar(centered?w*.36:start,h*.115,w*.28,h*.008,soft);
-  bar(start,h*.165,right-start,h*.002,rule);
-  for(let section=0;section<4;section++) {
-    const y=h*(.22+section*.17);
-    bar(start,y,w*.19,h*.006,ink);
-    for(let row=0;row<4;row++) {
-      const fraction=[1,.93,.98,.73][(row+index+section)%4];
-      bar(start,y+h*(.026+row*.021),(right-start)*fraction,h*.0045,soft);
-    }
-  }
-  if(sidebar)for(let i=0;i<15;i++)bar(pad*.65,h*(.23+i*.039),w*(i%4===0?.13:.15),h*.0045,i%4===0?ink:soft);
-}
 export function mount(el,{images={},reduced=false}={}) {
   if(reduced)return reducedList(el,stills,images);
   const root=element('div','hirely-scene resumes-scene',el),copy=makeCaptions(root,'02 / YOUR DOCUMENTS',lines);
@@ -87,8 +68,8 @@ export function mount(el,{images={},reduced=false}={}) {
     const density=Math.min(2,globalThis.devicePixelRatio||1);
     sheets.forEach((c,i)=>{
       const g=canvasSize(c,baseW,baseH,density);
-      if(i<11)neutralPage(g,baseW,baseH,i);
-      else {rounded(g,0,0,baseW,baseH,3,'#fff');sourceImage(g,i===11?images.styles:images.letter,i===11?crops.resume:crops.letter,[0,0,baseW,baseH]);}
+      g.imageSmoothingQuality='high';
+      sourceImage(g,i<12?images[order[i]]:images.letter,i<12?null:crops.letter,[0,0,baseW,baseH]);
     });
     const p=last??0;last=null;draw(p);
   }
