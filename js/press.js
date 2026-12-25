@@ -58,7 +58,8 @@
   addEventListener('pagereveal', e => {
     const vt = e.viewTransition; if (!vt || calm.matches) return;
     let [side, fresh] = ['right', '']; try { [side, fresh] = (sessionStorage.way || 'right').split(' '); sessionStorage.way = side; } catch {}
-    root.dataset.way = side; if (!fresh) root.dataset.back = '';
+    const turn = window.navigation?.activation, on = turn?.from && turn.entry.index > turn.from.index;   // the browser's Forward button brings the sheet in again
+    root.dataset.way = side; if (!fresh && !on) root.dataset.back = '';
     vt.ready.catch(() => {});   // a hidden page skips the change and simply opens
     vt.finished.catch(() => {}).finally(() => { delete root.dataset.way; delete root.dataset.back; });
   });

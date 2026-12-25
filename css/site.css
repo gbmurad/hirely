@@ -20,7 +20,7 @@
   --tint: #f2f6fd; --pill: #e6f0ff; --pill-down: #cbe0ff;
   --edge: clamp(20px, 5vw, 64px);
   --gap: clamp(72px, 9vw, 136px);
-  --across: cubic-bezier(.45, .08, .3, 1);
+  --across: cubic-bezier(.45, .08, .3, 1); --turn: .42s;
   --land: cubic-bezier(.16, .84, .28, 1);
   font-family: Hirely, "Avenir Next", "Hirely Stand-in", Roboto, system-ui, sans-serif;
 }
@@ -51,22 +51,23 @@ summary { transition: background-color .22s, box-shadow .22s; } summary.down { b
 @media (hover: hover) { .go:hover:not(.down) { background: #1259cf; } }
 
 /* From page to page: the bar stands still and the old page gives way a little. The new page is a sheet of paper that slides in over it;
-   going back, the sheet slides off again. Browsers without page transitions simply open the page. */
+   going back, the sheet slides off again. Its color is --page, so it always fits the page that comes; --turn is its
+   time. Browsers without page transitions simply open the page. */
 @view-transition { navigation: auto; }
 .bar { view-transition-name: bar; }
 ::view-transition { background: #dfe6f1; }
-::view-transition-group(*) { animation-duration: .52s; animation-timing-function: var(--across); }
+::view-transition-group(*) { animation-duration: var(--turn); animation-timing-function: var(--across); }
 ::view-transition-old(bar), ::view-transition-new(bar) { height: 100%; animation-duration: .24s; animation-timing-function: linear; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-[data-way] { --sheet: 0 0 6px #0e2c5c1f, 0 0 64px #0e2c5c3d; }
+[data-way] { --sheet-shadow: 0 0 6px #0e2c5c1f, 0 0 64px #0e2c5c3d; }
 [data-way=left] { --from: -1; } [data-way=right] { --from: 1; }
-[data-way]::view-transition-old(root) { animation: page-under .52s var(--across) both; }
-[data-way]::view-transition-new(root) { box-shadow: var(--sheet); animation: page-sheet .52s var(--across) both; }
-[data-way][data-back]::view-transition-old(root) { z-index: 1; box-shadow: var(--sheet); animation: page-sheet .52s var(--across) reverse both; animation-timing-function: cubic-bezier(.7, 0, .55, .92); }
-[data-way][data-back]::view-transition-new(root) { box-shadow: none; animation: page-under .52s var(--across) reverse both; animation-timing-function: cubic-bezier(.7, 0, .55, .92); }
+[data-way]::view-transition-old(root) { animation: page-under var(--turn) var(--across) both; }
+[data-way]::view-transition-new(root) { box-shadow: var(--sheet-shadow); animation: page-sheet var(--turn) var(--across) both; }
+[data-way][data-back]::view-transition-old(root) { z-index: 1; box-shadow: var(--sheet-shadow); animation: page-sheet var(--turn) var(--across) reverse both; animation-timing-function: cubic-bezier(.7, 0, .55, .92); }
+[data-way][data-back]::view-transition-new(root) { box-shadow: none; animation: page-under var(--turn) var(--across) reverse both; animation-timing-function: cubic-bezier(.7, 0, .55, .92); }
 @keyframes page-sheet { from { transform: translate3d(calc(var(--from) * 106%), 0, 0); } }
 @keyframes page-under { to { transform: translate3d(calc(var(--from) * -7%), 0, 0); opacity: .62; } }
-@media (prefers-color-scheme: dark) { ::view-transition { background: #020306; } [data-way] { --sheet: 0 0 0 1px #ffffff17, 0 0 64px #000000b3; } }
+@media (prefers-color-scheme: dark) { ::view-transition { background: #020306; } [data-way] { --sheet-shadow: 0 0 0 1px #ffffff17, 0 0 64px #000000b3; } }
 @media (prefers-reduced-motion: reduce) {
   .go, .brand, .bar nav a, .foot a, p a, li a { transition: background-color .15s, color .15s; } .go.down, .brand.down, .bar nav a.down, .foot a.down, p a.down, li a.down { transform: none; }
   ::view-transition-old(root) { animation: page-out .15s linear both; } ::view-transition-new(root) { animation: page-in .15s linear both; }
