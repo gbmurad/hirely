@@ -81,7 +81,10 @@ function piece(g,images,[name,x,y,w,h],dx,dy,scale=1){
 }
 function checklist(g,s,images){
   const dy=s.shift,progress=dy/60;
-  g.save();g.translate(0,-dy);
+  g.save();
+  // The moved part starts below the card's top, or its blue would shine through the cut above it as a thin line.
+  if(dy){g.beginPath();g.rect(0,700,1320,2168);g.clip();}
+  g.translate(0,-dy);
   g.drawImage(images.send,0,0,1320,2868);
   if(dy)g.drawImage(images.send,0,2866,1320,2,0,2868,1320,dy);
   for(let i=0;i<5;i++){
