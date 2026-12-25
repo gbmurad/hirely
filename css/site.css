@@ -145,19 +145,19 @@ h3 { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem); }
 
 /* what the pictures are, said small */
 .note { margin-top: clamp(20px, 3vw, 36px); text-align: center; color: var(--soft); font-size: .875rem; line-height: 1.45; }
-.motion .scene[data-scene=apply]:not(.flat) .note { position: absolute; z-index: 3; left: var(--copy-x, 8%); bottom: clamp(20px, 5svh, 48px); width: auto; margin: 0; padding: 0; text-align: left; }
+.motion .scene[data-scene=apply]:not(.flat) .note { position: absolute; z-index: 3; left: max(var(--edge), calc(50% - 560px + var(--edge))); bottom: clamp(20px, 5svh, 48px); width: auto; margin: 0; padding: 0; text-align: left; }
 
 /* Scenes 2 and 3. .mount holds the moving part; the words stay the page's own. Until the scene runs, its first picture stands in its place. */
 .mount { display: none; }
 .motion .scene:not(.flat) .mount { display: block; position: absolute; inset: 56px 0 0; }
-.motion .scene[data-scene=apply]:not(.flat) { height: 540svh; }
+.motion .scene[data-scene=apply]:not(.flat) { height: 500svh; }
 .motion .scene[data-scene=apply]:not(.flat) .steps { position: absolute; inset: 56px 0 0; display: block; max-width: none; margin: 0; padding: 0; }
 .motion .scene[data-scene=apply]:not(.flat) .step { display: block; }
-.motion .scene[data-scene=apply]:not(.flat) .step .words { position: absolute; z-index: 3; left: var(--copy-x, 8%); top: 50%; translate: 0 -52%; width: var(--copy-w, 37%); max-width: none; padding: 0; }
+.motion .scene[data-scene=apply]:not(.flat) .step .words { position: absolute; z-index: 3; left: max(var(--edge), calc(50% - 560px + var(--edge))); top: 30%; width: min(37%, 520px); padding: 0; }
 .motion .scene[data-scene=apply]:not(.flat) h3 { font-size: clamp(2rem, 3.7vw, 3.4rem); }
 .motion .scene:not(.flat, .live) .step + .step .say, .motion .scene:not(.flat, .live) .say + .say { opacity: 0; }
 .motion .scene[data-scene=apply]:not(.flat) .phone { display: none; }
-.motion .scene[data-scene=apply]:not(.flat, .live) .step:first-child .phone { --pw: min((100svh - 56px) * .375, 41vw); display: block; position: absolute; left: calc(50% + min(260px, 18.5vw) + min(38px, 2.75vw)); top: 50%; margin: 0; transform: translate(-50%, -50%); }
+.motion .scene[data-scene=apply]:not(.flat, .live) .step:first-child .phone { --pw: calc(.88 * min((100svh - 158px) * .469, 36vw, 365px)); display: block; position: absolute; left: 65%; top: calc(60px + (100svh - 158px) / 2); margin: 0; transform: translate(-50%, -50%); }
 .motion .scene[data-scene=resumes]:not(.flat) { height: 320svh; }
 .motion .scene[data-scene=resumes]:not(.flat) .duo { position: absolute; inset: 56px 0 auto; display: block; padding-top: clamp(16px, 4svh, 44px); text-align: center; }
 .motion .scene[data-scene=resumes]:not(.flat) .words { max-width: none; }
@@ -169,22 +169,21 @@ h3 { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem); }
 .hirely-scene { position: absolute; inset: 0; overflow: clip; }
 .hirely-scene .scene-copy { display: none; }
 .scene-space { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 50% 50%; transform-style: preserve-3d; }
-.apply-device { position: absolute; left: 0; top: 0; border-radius: 61px; box-shadow: 3px 6px 12px #09275938, 12px 26px 54px -12px #1d56ad40; will-change: transform; backface-visibility: hidden; }
+.apply-device { position: absolute; left: 0; top: 0; border-radius: 61px; box-shadow: 9px 23px 48px -14px #15305b30, 2px 5px 10px #12234025; will-change: transform; backface-visibility: hidden; }
 .apply-stage { position: absolute; inset: 0; pointer-events: none; }
 .apply-stage { isolation: isolate; }
 .phone-plane, .job-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .job-plane { border-radius: 26px 26px 13px 13px; box-shadow: 5px 12px 28px -7px #0c2a5736, 1px 2px 6px #10244a14; will-change: transform, opacity; }
 .job-plane:last-child { box-shadow: 8px 22px 40px -8px #102f603d, 1px 3px 8px #10244a1a; }
-.letter-detail { position: absolute; z-index: 2; left: 0; top: 0; transform-origin: 0 0; border-radius: 12px; box-shadow: 2px 5px 12px #10367930, 12px 26px 60px -10px #1a56b24d; opacity: 0; will-change: transform, opacity; }
 .scene-description { display: none; }
-.resume-page { position: absolute; left: 0; top: 0; border-radius: 3px; box-shadow: 0 1px 0 #d5e2f7, 2px 4px 7px #0b327838, 9px 18px 36px -9px #3163b12e; will-change: transform; backface-visibility: hidden; }
+.resume-page { position: absolute; left: 0; top: 0; border-radius: 3px; box-shadow: 8px 15px 26px -8px #152c512d, 1px 2px 4px #14243f1c; will-change: transform; backface-visibility: hidden; }
 .paper-label { position: absolute; z-index: 2; transform: translateX(-50%); color: var(--soft); font-size: .9375rem; white-space: nowrap; }
 @media (max-width: 979px) {
-  .motion .scene[data-scene=apply]:not(.flat) .step .words { left: var(--edge); top: 18px; translate: none; width: calc(100% - 2 * var(--edge)); max-width: none; text-align: center; }
+  .motion .scene[data-scene=apply]:not(.flat) .step .words { left: var(--edge); top: 18px; width: calc(100% - 2 * var(--edge)); max-width: none; text-align: center; }
   .motion .scene[data-scene=apply]:not(.flat) .note { left: 0; right: 0; bottom: 14px; text-align: center; }
   .motion .scene[data-scene=apply]:not(.flat) .step .words p { max-width: 27rem; margin: 8px auto 0; font-size: 1.0625rem; line-height: 1.42; }
   .motion .scene[data-scene=apply]:not(.flat) .step h3 { font-size: clamp(1.625rem, 1rem + 3.7vw, 2.75rem); } .motion .scene[data-scene=apply]:not(.flat) .step h3::before { display: none; }
-  .motion .scene[data-scene=apply]:not(.flat, .live) .step:first-child .phone { --pw: min((100svh - 300px) * .469, 78vw); left: 50%; top: calc(100px + (100svh - 102px) / 2); }
+  .motion .scene[data-scene=apply]:not(.flat, .live) .step:first-child .phone { --pw: calc(.88 * min((100svh - 298px) * .469, 78vw, 365px)); left: 50%; top: calc(200px + (100svh - 298px) / 2); }
 }
 .intro { padding-bottom: 0; } .motion .intro { padding-bottom: 24px; } .outro { padding-top: clamp(56px, 7vw, 96px); } .outro .after { margin-top: 0; }
 
