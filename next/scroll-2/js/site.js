@@ -37,6 +37,22 @@ function tick(now) {
 }
 const wake = () => { if (!frame && on) frame = requestAnimationFrame(tick); };
 
+// The first phone is on the first screen, so its still picture may not jump when the scene takes over: it glides
+// to where the scene's phone stands, the cards appear beside it, and then it fades away. Half a second, once.
+async function settle(s) {
+  const still = s.el.querySelector('.step .phone'), stage = s.el.querySelector('.mount'), device = stage.querySelector('.apply-device'), seen = still?.getBoundingClientRect();
+  if (!device || !seen.width || s.p > .001 || seen.top > innerHeight || seen.bottom < 0) return;
+  s.scene.draw(s.p);
+  const css = getComputedStyle(device), [x, y] = css.transformOrigin.split(' ').map(parseFloat), a = stage.getBoundingClientRect(), b = still.offsetParent.getBoundingClientRect();
+  const to = new DOMMatrix().translate(a.left - b.left - still.offsetLeft, a.top - b.top - still.offsetTop).translate(x, y).multiply(new DOMMatrix(css.transform)).translate(-x, -y)
+    .scale(device.offsetWidth / still.offsetWidth, device.offsetHeight / still.offsetHeight);
+  const move = (el, frames, duration, delay = 0) => el.animate(frames, { duration, delay, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'both' });
+  still.style.transformOrigin = '0 0';
+  const all = [move(still, { transform: [getComputedStyle(still).transform, to.toString()] }, 320), move(stage, { opacity: [0, 1] }, 260, 140), move(still, { opacity: [1, 0] }, 160, 400)];
+  await Promise.all(all.map(m => m.finished)).catch(() => {});
+  if (s.scene) s.section.classList.add('live');
+  for (const m of all) m.cancel(); still.style.transformOrigin = '';
+}
 async function start(s) {
   if (s.state !== 'idle') return; s.state = 'busy';
   try {
@@ -44,7 +60,9 @@ async function start(s) {
     await Promise.all([...s.el.querySelectorAll('img[data-name]')].map(async i => { i.loading = 'eager'; await i.decode(); images[i.dataset.name] = i; }));
     await Promise.all((PICTURES[s.name] || []).map(async n => { images[n] = await picture(n); }));
     if (!on) { s.state = 'idle'; return; }
-    s.scene = mount(s.el, { images }); s.p = clamp((scrollY - s.start) / s.travel); s.fresh = true; s.state = 'on'; s.section.classList.add('live'); s.size = size(s); wake();
+    s.scene = mount(s.el, { images }); s.p = clamp((scrollY - s.start) / s.travel); s.fresh = true; s.state = 'on'; s.size = size(s); wake();
+    if (s.name === 'apply') await settle(s);
+    if (s.scene) s.section.classList.add('live');
   } catch (e) { s.state = 'failed'; if (s.from === 'pin') s.section.classList.add('flat'); console.warn('Scene stays still:', s.name, e); }   // the still picture is already there
 }
 const watch = new IntersectionObserver(list => { for (const e of list) { const s = slots.find(s => s.section === e.target); s.near = e.isIntersecting; if (s.near) start(s); } wake(); }, { rootMargin: '120% 0px' });
