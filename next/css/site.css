@@ -36,7 +36,7 @@ a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness:
 :focus-visible { outline: 3px solid var(--link); outline-offset: 4px; border-radius: 6px; }
 h1, h2, h3 { font-weight: 900; letter-spacing: -.022em; line-height: 1.07; text-wrap: balance; }
 .two > span { display: block; } .two > span + span { color: var(--link); }   /* two short lines, the second one blue */
-p { text-wrap: pretty; } .hero-words p, .words p, .after p, .say { text-wrap: balance; }
+p { text-wrap: pretty; } .words p, .after p, .say { text-wrap: balance; }
 .wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: var(--edge); }
 
 /* Everything that can be tapped goes down with the finger and comes back on a small spring (js/press.js). */
@@ -64,7 +64,7 @@ summary { transition: background-color .22s, box-shadow .22s; } summary.down { b
 [data-way]::view-transition-new(root) { box-shadow: var(--sheet-shadow); animation: page-sheet var(--turn) var(--across) both; }
 [data-way][data-back]::view-transition-old(root) { z-index: 1; box-shadow: var(--sheet-shadow); animation: page-sheet var(--turn) var(--across) reverse both; animation-timing-function: cubic-bezier(.7, 0, .55, .92); }
 [data-way][data-back]::view-transition-new(root) { box-shadow: none; animation: page-under var(--turn) var(--across) reverse both; animation-timing-function: cubic-bezier(.7, 0, .55, .92); }
-@keyframes page-sheet { from { transform: translate3d(calc(var(--from) * 106%), 0, 0); } }
+@keyframes page-sheet { from { transform: translate3d(calc(var(--from) * (100% + 72px)), 0, 0); } }   /* far enough out that its shadow starts out of sight */
 @keyframes page-under { to { transform: translate3d(calc(var(--from) * -7%), 0, 0); opacity: .62; } }
 @media (prefers-color-scheme: dark) { ::view-transition { background: #020306; } [data-way] { --sheet-shadow: 0 0 0 1px #ffffff17, 0 0 64px #000000b3; } }
 @media (prefers-reduced-motion: reduce) {
@@ -91,17 +91,12 @@ summary { transition: background-color .22s, box-shadow .22s; } summary.down { b
 .bar nav a[aria-current]::before, .bar nav a.down::before { opacity: 1; } .bar nav a.down::before { background: var(--pill-down); transition-duration: .06s; }
 
 /* the top of the home page */
-.hero-words { position: relative; z-index: 2; padding-top: clamp(28px, 5svh, 72px); text-align: center; }
+.hero { position: relative; z-index: 1; padding-block: clamp(28px, 5svh, 64px) clamp(20px, 3svh, 32px); text-align: center; }
 .hero h1 { font-size: clamp(2rem, min(10.2vw, 9.6svh), 5.25rem); }
-.hero-words p { max-width: 41rem; margin: clamp(16px, 2.4svh, 24px) auto 0; color: var(--soft); font-size: clamp(1.0625rem, .98rem + .4vw, 1.3125rem); font-weight: 600; line-height: 1.45; }
 .go { display: inline-block; margin-top: clamp(20px, 3.2svh, 32px); padding: 14px 30px; border-radius: 99px; background: var(--blue); color: #fff; font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; text-decoration: none;
   box-shadow: 0 12px 26px -10px rgb(22 98 224 / .55), 0 3px 7px -1px rgb(22 98 224 / .22), inset 0 0 0 rgb(5 38 110 / 0); }
-.hero-words .soon, .soon { margin: 12px auto 0; color: var(--soft); font-size: .9375rem; font-weight: 600; line-height: 1.4; }
-
-/* Below the opening words: one solid color with the h on it. */
-.stage { position: relative; margin-top: clamp(28px, 5svh, 52px); height: clamp(300px, 54svh, 600px); overflow: clip; background: var(--blue); }
-.stage-still { position: absolute; inset: 0; }
-.stage-h { position: absolute; left: 50%; top: 50%; height: 62%; width: auto; aspect-ratio: 1; max-width: none; transform: translate(-50%, -50%); }
+.soon { margin: 12px auto 0; color: var(--soft); font-size: .9375rem; font-weight: 600; line-height: 1.4; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* words */
 .part { padding-block: var(--gap); }
@@ -149,7 +144,7 @@ h3 { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem); }
 /* Scenes 2 and 3. .mount holds the moving part; the words stay the page's own. Until the scene runs, its first picture stands in its place. */
 .mount { display: none; }
 .motion .scene:not(.flat) .mount { display: block; position: absolute; inset: 56px 0 0; }
-.motion .scene[data-scene=apply]:not(.flat) { height: 500svh; }
+.motion .scene[data-scene=apply]:not(.flat) { height: 500svh; margin-top: -56px; }   /* the room it keeps for the bar is not needed below the opening words */
 .motion .scene[data-scene=apply]:not(.flat) .steps { position: absolute; inset: 56px 0 0; display: block; max-width: none; margin: 0; padding: 0; }
 .motion .scene[data-scene=apply]:not(.flat) .step { display: block; }
 .motion .scene[data-scene=apply]:not(.flat) .step .words { position: absolute; z-index: 3; left: max(var(--edge), calc(50% - 560px + var(--edge))); top: 30%; width: min(37%, 520px); padding: 0; }
@@ -184,7 +179,7 @@ h3 { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem); }
   .motion .scene[data-scene=apply]:not(.flat) .step h3 { font-size: clamp(1.625rem, 1rem + 3.7vw, 2.75rem); } .motion .scene[data-scene=apply]:not(.flat) .step h3::before { display: none; }
   .motion .scene[data-scene=apply]:not(.flat, .live) .step:first-child .phone { --pw: calc(.88 * min((100svh - 298px) * .469, 78vw, 365px)); left: 50%; top: calc(200px + (100svh - 298px) / 2); }
 }
-.intro { padding-bottom: 0; } .motion .intro { padding-bottom: 24px; } .outro { padding-top: clamp(56px, 7vw, 96px); } .outro .after { margin-top: 0; }
+.outro { padding-top: clamp(56px, 7vw, 96px); } .outro .after { margin-top: 0; }
 
 .jobs-layer { position: absolute; inset: 0; pointer-events: none; }
 .jobs-cover { position: absolute; inset-inline: 0; background: #f2f2f7; }
@@ -250,4 +245,4 @@ h3 { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem); }
   .motion .rise, .motion .part .phone { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; animation-timing-function: var(--land); }
   @keyframes rise { from { opacity: 0; transform: translate3d(0, 64px, 0); } }
 }
-@media print { .bar, .stage, .end { display: none; } }
+@media print { .bar, .end { display: none; } }
