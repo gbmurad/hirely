@@ -1,40 +1,8 @@
 import {clamp,mix,ease,pulse,captionState,element,makeCaptions,updateCaptions,canvasSize,
-  transform,rounded,sourceImage,reducedList,corners,bounds} from './motion-core.js';
+  transform,sourceImage,reducedList,corners,bounds} from './motion-core.js';
 export const assets=Object.freeze({styles:'./assets/styles.png',letter:'./assets/letter.png'});
-// Hosts may supply any subset. Missing exports do not block the scene.
-export const designs=Object.fromEntries(Array.from({length:12},(_,i)=>{
-  const id=String(i+1).padStart(2,'0');
-  return ['resume'+id,'img/resume-'+id+'.webp'];
-}));
-export function orderPages(samples){
-  const sorted=samples.slice().sort((a,b)=>b.onyx-a.onyx);
-  const front=sorted[0]?.onyx>.55?sorted.shift():null;
-  const dark=sorted.filter(x=>x.dark).sort((a,b)=>b.coverage-a.coverage);
-  const light=sorted.filter(x=>!x.dark);
-  const pages=Array(12).fill(null);
-  if(front)pages[11]=front.key;
-  // Onyx and the fallback Onyx crop both need a pale neighbour.
-  for(let i=0;i<11&&dark.length;i+=2)pages[i]=dark.shift().key;
-  for(let i=10;i>=0;i--)if(!pages[i])pages[i]=(light.shift()||dark.shift())?.key??null;
-  if(!front&&light.length)pages[11]=light.shift().key;
-  return pages;
-}
-function samplePages(images){
-  const canvas=document.createElement('canvas');canvas.width=32;canvas.height=40;
-  const g=canvas.getContext('2d',{willReadFrequently:true});
-  return orderPages(Object.keys(designs).filter(key=>images[key]).map(key=>{
-    g.drawImage(images[key],0,0,32,40);
-    const data=g.getImageData(0,0,32,40).data;
-    let head=0,rail=0,body=0;
-    for(let j=0;j<1280;j++){
-      const i=4*j;
-      if(.21*data[i]+.72*data[i+1]+.07*data[i+2]>140)continue;
-      if(j<224)head++;else if(j%32<9)rail++;else body++;
-    }
-    const coverage=(head+rail+body)/1280;
-    return {key,coverage,dark:coverage>.13,onyx:Math.min(head/224,rail/297)-body/759};
-  }));
-}
+// the twelve designs from left to right in the fan: strong and pale ones take turns, and the last one comes forward
+const order=['05','03','04','08','02','07','09','12','10','06','11','01'].map(n=>'resume-'+n);
 export const rests=[0,.35,.67,1];
 export const lines=['Your experience. Your style.','One that feels like you.','Made to go together.'];
 export const crops=Object.freeze({resume:[476,2,368,475],letter:[168,1018,984,1273]});
@@ -82,34 +50,8 @@ export function state(p,width,height) {
     captions:captionState(p,[[.37,.45],[.70,.78]],3),pair,
     labels:{opacity:ease(p,.92,.98),y:cy+finalH/2+28,left:width/2-dx,right:width/2+dx}};
 }
-function neutralPage(g,w,h,index) {
-  rounded(g,0,0,w,h,3,'#fff');
-  const pad=w*.09,ink='#8b929c',soft='#d8dce2',rule='#bec5ce';
-  const bar=(x,y,bw,bh,color)=>{g.fillStyle=color;g.fillRect(x,y,bw,bh);};
-  const variant=index%4,sidebar=variant===1,centered=variant===2;
-  if(sidebar)bar(0,0,w*.28,h,'#eef0f3');
-  if(variant===3)bar(0,0,w,h*.19,'#eff1f4');
-  const start=sidebar?w*.34:pad,right=w-pad;
-  bar(centered?w*.29:start,h*.085,w*(centered?.42:.49),h*.017,ink);
-  bar(centered?w*.36:start,h*.115,w*.28,h*.008,soft);
-  bar(start,h*.165,right-start,h*.002,rule);
-  for(let section=0;section<4;section++) {
-    const y=h*(.22+section*.17);
-    bar(start,y,w*.19,h*.006,ink);
-    for(let row=0;row<4;row++) {
-      const fraction=[1,.93,.98,.73][(row+index+section)%4];
-      bar(start,y+h*(.026+row*.021),(right-start)*fraction,h*.0045,soft);
-    }
-  }
-  if(sidebar)for(let i=0;i<15;i++)bar(pad*.65,h*(.23+i*.039),w*(i%4===0?.13:.15),h*.0045,i%4===0?ink:soft);
-}
 export function mount(el,{images={},reduced=false}={}) {
-  const order=samplePages(images);
-  if(reduced){
-    const steps=stills.slice();
-    if(order[11])steps[1]={...steps[1],image:order[11],crop:null};
-    return reducedList(el,steps,images);
-  }
+  if(reduced)return reducedList(el,stills,images);
   const root=element('div','hirely-scene resumes-scene',el),copy=makeCaptions(root,'02 / YOUR DOCUMENTS',lines);
   const space=element('div','scene-space',root);space.style.perspective='1400px';
   const sheets=Array.from({length:13},()=>{const c=element('canvas','resume-page',space);c.setAttribute('aria-hidden','true');return c;});
@@ -131,9 +73,8 @@ export function mount(el,{images={},reduced=false}={}) {
     const density=2;
     sheets.forEach((c,i)=>{
       const g=canvasSize(c,baseW,baseH,density);
-      if(order[i])sourceImage(g,images[order[i]],null,[0,0,baseW,baseH]);
-      else if(i<11)neutralPage(g,baseW,baseH,i);
-      else {rounded(g,0,0,baseW,baseH,3,'#fff');sourceImage(g,i===11?images.styles:images.letter,i===11?crops.resume:crops.letter,[0,0,baseW,baseH]);}
+      g.imageSmoothingQuality='high';
+      sourceImage(g,i<12?images[order[i]]:images.letter,i<12?null:crops.letter,[0,0,baseW,baseH]);
     });
     const p=last??0;last=null;draw(p);
   }

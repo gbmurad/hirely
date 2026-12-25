@@ -9,7 +9,7 @@ const SCENES = {
   jobs: async () => (await import('./scenes/jobs.js')).mount,
 };
 // whole app screens, drawn by the scenes at full size
-const PICTURES = { apply: ['pick', 'cards', 'letter', 'send', 'pressing', 'checked', 'sent'], resumes: ['styles', 'letter'] }, loaded = {};
+const PICTURES = { apply: ['pick', 'cards', 'letter', 'send', 'pressing', 'checked', 'sent'], resumes: ['letter', ...Array.from({ length: 12 }, (_, i) => 'resume-' + String(i + 1).padStart(2, '0'))] }, loaded = {};
 const picture = name => loaded[name] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), no); i.onerror = no; i.src = `img/screen-${name}.webp`; });
 const slots = [...document.querySelectorAll('[data-scene]')].map(section => ({ section, name: section.dataset.scene, from: section.dataset.from || 'pin',
   el: section.querySelector('.pin') || section, start: 0, travel: 1, target: 0, p: 0, scene: null, state: 'idle', near: false }));
