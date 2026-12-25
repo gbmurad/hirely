@@ -128,7 +128,10 @@ function piece(g,images,[name,x,y,w,h],dx,dy,scale=1){
 }
 function checklist(g,s,images){
   const dy=s.shift,progress=dy/60;
-  g.save();g.translate(0,-dy);
+  g.save();
+  // The moved part starts below the card's top, or its blue would shine through the cut above it as a thin line.
+  if(dy){g.beginPath();g.rect(0,700,1320,2168);g.clip();}
+  g.translate(0,-dy);
   g.drawImage(images.send,0,0,1320,2868);
   if(dy)g.drawImage(images.send,0,2866,1320,2,0,2868,1320,dy);
   for(let i=0;i<5;i++){
@@ -173,10 +176,13 @@ function paintScreen(g,s,images){
     if(x<=-1||x>=1)return;
     g.save();g.translate(1320*x,0);paint();g.restore();
   }
-  // Crop every incoming and outgoing screen below the stationary chrome.
-  // The last two shots share the entire Auto Apply navigation and progress rail.
+  // The clock, signal and battery stand at the same place in every screen, so they never move. What lies
+  // behind them belongs to the screen below it, also when a sheet has dimmed the whole top.
   const top=s.p>=.55?470:162;
-  g.drawImage(images.pick,0,0,1320,162,0,0,1320,162);
+  [[job,images.pick],[letter,images.letter],[send,images.send]].forEach(([x,img])=>{
+    if(x>-1&&x<1)clip(g,Math.max(0,1320*x),0,1320*(1-Math.abs(x)),162,()=>g.drawImage(img,0,0,1320,162,0,0,1320,162));
+  });
+  // The last two shots share the entire Auto Apply navigation and progress rail.
   if(top>162)g.drawImage(images.send,0,162,1320,308,0,162,1320,308);
   clip(g,0,top,1320,2868-top,()=>{
   slide(job,()=>{
