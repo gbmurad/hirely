@@ -1,1 +1,8 @@
-Hirely’s static iPhone app website, prepared for GitHub Pages at https://gbmurad.github.io/hirely/. Publish the contents of this folder as the repository root; no build step or dependencies are required. The site includes the landing page (`index.html`), App Store support page (`support.html`), privacy policy (`privacy.html`), and terms of use with Apple’s standard EULA link (`terms.html`), with shared responsive CSS and local optimized artwork. Preview with `python3 -m http.server 8000` from this folder. All site navigation and assets use relative links; there are no scripts, remote fonts, analytics or trackers. Scroll-in effects use progressive CSS animation and respect reduced-motion settings. © 2026 George Murad.
+Hirely's website: plain HTML, CSS and a little JavaScript. No build step, no framework, no trackers, no cookies, nothing loaded from other companies.
+
+- `index.html`, `privacy.html`, `terms.html`, `support.html`; one stylesheet, `css/site.css`
+- `js/site.js` reads the scrolling and gives each scene a number from 0 to 1; the scenes are in `js/scenes/`
+- Without JavaScript, or with reduced motion, every page is complete as it stands in the HTML
+- All links are relative. The site's own address stands in one place, at the top of `index.html`
+
+To look at it: `python3 -m http.server 8000` in this folder.
