@@ -277,4 +277,9 @@ h3 { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem); }
   .motion .rise, .motion .part .phone { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; animation-timing-function: var(--land); }
   @keyframes rise { from { opacity: 0; transform: translate3d(0, 64px, 0); } }
 }
+/* on a computer the switch and the way home stand in the corners, as far from the top as from the side, and the first headline waits for the blue as well */
+@media (min-width: 980px) {
+  .bar .wrap { max-width: none; padding-inline: 16px; } .look, .home { top: 10px; } .look { margin-right: 0; } .home { margin-left: 4px; }
+  .motion .scene[data-scene=apply]:not(.flat) .step:first-child .say h3 { opacity: var(--clear, 1); }
+}
 @media print { .bar, .end { display: none; } }
