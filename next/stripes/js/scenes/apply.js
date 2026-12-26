@@ -124,7 +124,7 @@ function checklist(g,s,images){
 }
 function paintScreen(g,s,images){
   const [job,letter,send,outgoing,sent]=s.screens;
-  g.fillStyle='#f2f2f7';g.fillRect(0,0,1320,2868);
+  g.fillStyle=images.dark?'#141414':'#f2f2f7';g.fillRect(0,0,1320,2868);
   function slide(x,paint){
     if(x<=-1||x>=1)return;
     g.save();g.translate(1320*x,0);paint();g.restore();
@@ -133,7 +133,7 @@ function paintScreen(g,s,images){
     g.drawImage(images.pick,0,0);
     if(s.press>0){
       const [,x,y,w,h]=crops.save;
-      g.fillStyle='#fff';g.fillRect(x,y,w,h);
+      g.fillStyle=images.dark?'#222':'#fff';g.fillRect(x,y,w,h);
       piece(g,images,crops.save,x+w*s.press/2,y+h*s.press/2,1-s.press);
     }
   });
@@ -198,8 +198,8 @@ export function mount(el,{images={},reduced=false,phoneRow=null}={}){
       const {key,rect}=cards[i],w=rect[2]/3,h=rect[3]/3;
       const g=canvasSize(c,w,h,density);
       rounded(g,0,0,w,h,[26,26,13,13]);g.clip();
-      g.fillStyle='#fff';g.fillRect(0,0,w,h);
-      sourceImage(g,images[key],rect,[0,0,w,h]);
+      g.fillStyle=images.dark?'#222':'#fff';g.fillRect(0,0,w,h);
+      sourceImage(g,images[key==='jobs'?'cards':key],rect,[0,0,w,h]);
     });
     const p=last??0;last=null;draw(p);
   }

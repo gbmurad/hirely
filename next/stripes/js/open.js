@@ -11,6 +11,7 @@ uniform float morph;  // 0 the stripes, 1 all swept away
 uniform float light;  // 0 dark, 1 light
 uniform vec3 logo;    // middle of the logo and its width
 uniform vec4 words;   // middle of the words and half their size
+uniform float goal;   // 0, or how far the curve goes at the end of the page, where its blue stays and becomes the app's blue tile
 out vec4 o;
 const vec2 PIVOT = vec2(-.42, -.10);   // the middle of all the curves
 const vec3 NIGHT = vec3(.010, .020, .062);
@@ -27,7 +28,7 @@ vec2 lanes(vec2 p) {
   return vec2(a, across - t * .19 - 1.1 * (1. - exp(-t * 2.4)) - 1.3 * morph * morph * (3. - 2. * morph));
 }
 // how far the curve has come. js/open.js cuts the words along the same line.
-float front() { float x = clamp((morph - .03) / .93, 0., 1.); return mix(length(PIVOT) - .01, length(size - PIVOT) + .02, x * (.5 + x * (.8 - .3 * x))); }
+float front() { if (goal > 0.) return mix(length(PIVOT) - .01, goal, morph); float x = clamp((morph - .03) / .93, 0., 1.); return mix(length(PIVOT) - .01, length(size - PIVOT) + .02, x * (.5 + x * (.8 - .3 * x))); }
 
 // eleven stripes, then again: blue, light blue, one coral
 vec3 paint(float id) {
@@ -70,7 +71,8 @@ void main() {
       band = mix(mix(vec3(.045, .200, .640), vec3(.085, .330, .880), exp(-e * 5.)), vec3(.62, .87, 1.), .92 * exp(-e * 34.));
       col += vec3(.09, .30, .78) * exp(min(d, 0.) * 9.) * .50 * smoothstep(0., .10, morph) * late;
     }
-    col = mix(col, band, over); a = mix(1., lead, over);
+    if (goal > 0.) band = mix(mix(BLUE, vec3(.13, .47, 1.), .6 * exp(-e * 7.)), vec3(.60, .86, 1.), .85 * exp(-e * 36.) * (1. - smoothstep(.8, 1., morph)));
+    col = mix(col, band, over); a = goal > 0. ? 1. : mix(1., lead, over);
   }
   col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5) - .5) / 255.;   // no bands in the dark
   o = vec4(clamp(col, 0., 1.) * a, a);
@@ -79,16 +81,17 @@ const PIVOT = [-.42, -.10], far = Math.hypot(...PIVOT), lim = x => Math.min(1, M
 const reach = (morph, w, h) => { const x = lim((morph - .03) / .93), k = x * (.5 + x * (.8 - .3 * x)); return (far - .01) * (1 - k) + (Math.hypot(w - PIVOT[0], h - PIVOT[1]) + .02) * k; };
 
 // el is .open. Gives back sweep(0..1), or null where the graphics chip can't be used; then the still picture stays.
+// js/scenes/home.js uses the same stripes for the end of the page, without words: there el is .close and close(0..1, reach) moves the curve.
 export function mount(el) {
   const canvas = el.querySelector('canvas'), text = el.querySelector('.open-words'), logo = el.querySelector('.open-h'), low = el.querySelector('.open-low');
   const g = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!g) return null;
-  let asked = 0, at, W, H, unit, spots, seconds = 0, last = 0, frame = 0, morph = 0, seen = true, lost = false, sharp = 1, slow = 0;
+  let asked = 0, goal = 0, at, W, H, unit, spots, seconds = 0, last = 0, frame = 0, morph = 0, seen = true, lost = false, sharp = 1, slow = 0;
   function build() {
     const program = g.createProgram();
     for (const [type, source] of [[g.VERTEX_SHADER, '#version 300 es\nin vec2 v; void main() { gl_Position = vec4(v, 0., 1.); }'], [g.FRAGMENT_SHADER, SHADER]]) { const s = g.createShader(type); g.shaderSource(s, source); g.compileShader(s); g.attachShader(program, s); }
     g.bindAttribLocation(program, 0, 'v'); g.linkProgram(program); if (!g.getProgramParameter(program, g.LINK_STATUS)) { console.warn('Stripes stay still:', g.getProgramInfoLog(program)); return false; }
     g.useProgram(program); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    at = Object.fromEntries(['size', 'px', 't', 'morph', 'light', 'logo', 'words'].map(n => [n, g.getUniformLocation(program, n)])); return true;
+    at = Object.fromEntries(['size', 'px', 't', 'morph', 'light', 'logo', 'words', 'goal'].map(n => [n, g.getUniformLocation(program, n)])); return true;
   }
   if (!build()) return null;
   function measure() {
@@ -97,12 +100,12 @@ export function mount(el) {
     const dots = Math.min(2, devicePixelRatio || 1) * sharp; canvas.width = Math.round(W * dots); canvas.height = Math.round(H * dots); g.viewport(0, 0, canvas.width, canvas.height);
     // where things stand once they have arrived, so without the way they come in
     const place = e => { let x = 0, y = 0; for (let n = e; n && n !== el; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return [x + e.offsetWidth / 2, y + e.offsetHeight / 2, e.offsetWidth / 2, e.offsetHeight / 2].map(v => v / unit); };
-    spots = { logo: place(logo), words: place(low) };
+    spots = { logo: place(logo), words: low ? place(low) : [9, 9, 0, 0] };
   }
   function draw() {
     if (lost || !W) return;
     g.uniform2f(at.size, W / unit, H / unit); g.uniform1f(at.px, W / unit / canvas.width); g.uniform1f(at.t, seconds); g.uniform1f(at.morph, morph); g.uniform1f(at.light, document.documentElement.dataset.look === 'dark' ? 0 : 1);
-    g.uniform3f(at.logo, spots.logo[0], spots.logo[1], spots.logo[2] * 2); g.uniform4f(at.words, ...spots.words); g.drawArrays(g.TRIANGLES, 0, 3);
+    g.uniform3f(at.logo, spots.logo[0], spots.logo[1], spots.logo[2] * 2); g.uniform4f(at.words, ...spots.words); g.uniform1f(at.goal, goal); g.drawArrays(g.TRIANGLES, 0, 3);
   }
   const wake = () => { if (!frame && seen && morph < 1 && !document.hidden) frame = requestAnimationFrame(tick); else if (!frame) last = 0; };
   function tick(now) {
@@ -117,12 +120,14 @@ export function mount(el) {
     text.style.webkitMaskImage = cut; text.style.maskImage = cut; el.style.pointerEvents = x > .5 ? 'none' : ''; canvas.style.visibility = x >= 1 ? 'hidden' : '';
     if (x < 1) { if (!frame) draw(); wake(); }
   }
-  const again = () => { measure(); sweep(asked); draw(); };
-  new ResizeObserver(again).observe(el); document.fonts?.ready.then(again);
+  // far: a point the blue has to cover, in the window's own lengths. Gives back the circle that is blue by now.
+  function close(x, [fx, fy]) { morph = x; goal = Math.hypot(fx / unit - PIVOT[0], fy / unit - PIVOT[1]) + .30; if (!frame) draw(); wake(); return { x: PIVOT[0] * unit, y: PIVOT[1] * unit, r: ((far - .01) * (1 - x) + goal * x) * unit }; }
+  const again = () => { measure(); if (text) sweep(asked); draw(); }, size = new ResizeObserver(again);
+  size.observe(el); document.fonts?.ready.then(again);
   new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; wake(); }).observe(el);
   document.addEventListener('visibilitychange', () => { last = 0; wake(); }); addEventListener('look', draw);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; }); canvas.addEventListener('webglcontextrestored', () => { lost = !build(); again(); wake(); });
-  text.addEventListener('focusin', () => { if (morph > 0) scrollTo({ top: 0, behavior: 'instant' }); });   // reached with the keyboard after it was swept away
+  text?.addEventListener('focusin', () => { if (morph > 0) scrollTo({ top: 0, behavior: 'instant' }); });   // reached with the keyboard after it was swept away
   measure(); draw(); el.classList.add('live'); wake();
-  return { sweep };
+  return { sweep, close, stop() { seen = false; size.disconnect(); cancelAnimationFrame(frame); g.getExtension('WEBGL_lose_context')?.loseContext(); } };
 }

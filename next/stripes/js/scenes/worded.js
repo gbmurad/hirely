@@ -17,5 +17,5 @@ function worded(scene, words, changes) {
   };
 }
 // pick a job · tap Auto Apply, the letter writes itself · read it · Hirely sends it
-export const mountApply = (el, { images }) => worded(apply, applyWords, [[.15, .21], [.35, .41], [.45, .53]])(el, { images: { ...images, jobs: images.cards } });
+export const mountApply = (el, { images }) => worded(apply, applyWords, [[.15, .21], [.35, .41], [.45, .53]])(el, { images });
 export const mountResumes = worded(resumes, resumes.words, [[.37, .45], [.7, .78]]);

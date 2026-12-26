@@ -8,10 +8,18 @@ const SCENES = {
   apply: async () => (await import('./scenes/worded.js')).mountApply,
   resumes: async () => (await import('./scenes/worded.js')).mountResumes,
   jobs: async () => (await import('./scenes/jobs.js')).mount,
+  home: async () => (await import('./scenes/home.js')).mount,
 };
-// whole app screens, drawn by the scenes at full size
-const PICTURES = { apply: ['pick', 'cards', 'letter', 'send', 'pressing', 'checked', 'sent'], resumes: ['letter', ...Array.from({ length: 12 }, (_, i) => 'resume-' + String(i + 1).padStart(2, '0'))] }, loaded = {};
-const picture = name => loaded[name] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), no); i.onerror = no; i.src = `img/screen-${name}.webp`; });
+// whole app screens, drawn by the scenes at full size; those with a dark version have a second file. The résumés are paper: the same in both.
+const PICTURES = { apply: ['pick', 'cards', 'letter', 'send', 'pressing', 'checked', 'sent'], resumes: ['letter', ...Array.from({ length: 12 }, (_, i) => 'resume-' + String(i + 1).padStart(2, '0'))] };
+const loaded = {}, here = {}, isDark = () => document.documentElement.dataset.look === 'dark';
+const key = (s, n, dark) => dark && s.name !== 'resumes' ? n + '-dark' : n;
+const load = (k, set) => loaded[k] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(here[k] = i), no); i.onerror = e => { delete loaded[k]; no(e); }; set(i); });
+// every picture a scene needs in that look: those by name, and those that stand in the page as <picture>
+const pictures = (s, dark) => [...(PICTURES[s.name] || []).map(n => [n, key(s, n, dark), i => { i.src = `img/screen-${key(s, n, dark)}.webp`; }]),
+  ...[...s.el.querySelectorAll('img[data-name]')].map(e => [e.dataset.name, key(s, e.dataset.name, dark), i => { i.sizes = e.sizes; i.srcset = (dark && e.parentNode.querySelector('source') || e).srcset; }])];
+const fetchAll = (s, dark) => Promise.all(pictures(s, dark).map(([, k, set]) => load(k, set)));
+const take = s => { for (const [n, k] of pictures(s, isDark())) if (here[k]) s.images[n] = here[k]; s.images.dark = isDark(); };
 const slots = [...document.querySelectorAll('[data-scene]')].map(section => ({ section, name: section.dataset.scene, from: section.dataset.from || 'pin',
   el: section.querySelector('.pin') || section, lead: 0, q: 0, start: 0, travel: 1, target: 0, p: 0, scene: null, state: 'idle', near: false }));
 // the first screen lies over the first scene; its curve has gone by when the scene begins
@@ -64,11 +72,11 @@ async function settle(s) {
 async function start(s) {
   if (s.state !== 'idle') return; s.state = 'busy';
   try {
-    const mount = await SCENES[s.name](), images = {};
-    await Promise.all([...s.el.querySelectorAll('img[data-name]')].map(async i => { i.loading = 'eager'; await i.decode(); images[i.dataset.name] = i; }));
-    await Promise.all((PICTURES[s.name] || []).map(async n => { images[n] = await picture(n); }));
+    const mount = await SCENES[s.name](); s.images = {};
+    for (const i of s.el.querySelectorAll('img[data-name]')) i.loading = 'eager';
+    let dark; do { dark = isDark(); await fetchAll(s, dark); } while (dark !== isDark());
     if (!on) { s.state = 'idle'; return; }
-    s.scene = mount(s.el, { images }); s.p = clamp((scrollY - s.start) / s.travel); s.fresh = true; s.state = 'on'; s.size = size(s); wake();
+    take(s); s.scene = mount(s.el, { images: s.images }); s.p = clamp((scrollY - s.start) / s.travel); s.fresh = true; s.state = 'on'; s.size = size(s); wake();
     if (s.name === 'apply') await settle(s);
     if (s.scene) s.section.classList.add('live');
   } catch (e) { s.state = 'failed'; if (s.from === 'pin') s.section.classList.add('flat'); console.warn('Scene stays still:', s.name, e); }   // the still picture is already there
@@ -86,5 +94,11 @@ addEventListener('scroll', wake, { passive: true });
 new ResizeObserver(() => resize()).observe(document.body);
 addEventListener('resize', resize, { passive: true });
 // light to dark while the page is open: what the scenes painted has to be painted again
-addEventListener('look', () => { for (const s of slots) if (s.scene) { s.scene.resize(); s.fresh = true; } wake(); });
+// the other look's screens are let go: fourteen of them at full size are too much for a phone
+const tidy = () => { const keep = new Set(slots.flatMap(s => s.scene ? pictures(s, isDark()).map(([, k]) => k) : [])); for (const k in here) if (!keep.has(k)) { delete here[k]; delete loaded[k]; } };
+const paint = s => { take(s); s.scene.resize(); s.fresh = true; wake(); };
+addEventListener('look', () => { for (const s of slots) if (s.scene) { paint(s); const dark = isDark(); if (pictures(s, dark).some(([, k]) => !here[k])) fetchAll(s, dark).then(() => { if (s.scene && dark === isDark()) paint(s); }, () => {}); } });
+// the switch is about to be used: have the screens of what is in view ready, so the phone turns with the page
+addEventListener('look-soon', e => { for (const s of slots) if (s.scene) { const r = s.el.getBoundingClientRect(), all = fetchAll(s, e.detail.dark); all.catch(() => {}); if (r.top < innerHeight && r.bottom > 0) e.detail.wait.push(all); } });
+addEventListener('look', () => setTimeout(tidy, 1500));
 wants.addEventListener('change', setup); setup();

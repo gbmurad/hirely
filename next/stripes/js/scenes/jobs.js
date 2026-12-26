@@ -28,18 +28,18 @@ export function state(p, { u, screen, pile, side }) {
 
 export function mount(el, { images }) {
   const phone = el.querySelector('.phone'), glass = phone.querySelector('.glass'), words = el.querySelector('.words');
-  const layer = document.createElement('div'), cover = document.createElement('div'), src = `url("${images.jobs.currentSrc || images.jobs.src}")`;
+  const layer = document.createElement('div'), cover = document.createElement('div');
   layer.className = 'jobs-layer'; layer.setAttribute('aria-hidden', 'true'); cover.className = 'jobs-cover'; glass.append(cover);
   const cards = APP.tops.map(() => {
     const c = document.createElement('div'); c.className = 'job';
     c.innerHTML = '<i class="job-shadow"></i><i class="job-band"><b></b></i><i class="job-body"></i>';
-    c.querySelector('b').style.backgroundImage = c.querySelector('.job-body').style.backgroundImage = src;
     layer.append(c); return { c, shadow: c.children[0], band: c.children[1].firstChild, body: c.children[2] };
   });
   el.append(layer);
   let L, last = -1;
   const box = e => { let x = 0, y = 0, n = e; while (n && n !== el) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { x, y, w: e.offsetWidth, h: e.offsetHeight }; };
   function resize() {
+    const src = `url("${images.jobs.currentSrc || images.jobs.src}")`; for (const { band, body } of cards) if (band.style.backgroundImage !== src) band.style.backgroundImage = body.style.backgroundImage = src;
     const screen = box(glass), w = box(words), W = el.clientWidth, u = screen.w / APP.w, cw = APP.cw * u, side = w.y + w.h <= screen.y;
     const scale = side ? 1.1 : Math.min(1.34, w.w / cw), ch = APP.card * u;
     L = { u, screen, side, pile: side ? { x: W - cw * .1, step: cw * 1.24, scale } : { x: w.x, y: Math.min(w.y + w.h + 74, screen.y + screen.h - ch * scale), scale } };

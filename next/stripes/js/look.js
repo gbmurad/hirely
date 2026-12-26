@@ -64,6 +64,7 @@
     if (busy) return; busy = true;
     const before = chosen, next = dark() ? 'light' : 'dark', color = paper(), set = () => { chosen = next; try { localStorage.look = chosen; } catch {} apply(); };
     try {
+      await soon();
       if (!document.startViewTransition || calm.matches) return await fade(set);
       const b = button.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, wet = p => root.style.setProperty('--ink-edge', `path("${p}")`);
       root.classList.add('ink'); wet('M0 0Z'); let over = false, t = 0, end = () => {};
@@ -77,5 +78,10 @@
       wet(`M0 0H${innerWidth}V${innerHeight}H0Z`); vt.skipTransition(); await vt.finished.catch(() => {});
     } finally { root.classList.remove('ink'); root.style.removeProperty('--ink-edge'); busy = false; }
   }
-  addEventListener('DOMContentLoaded', () => { for (const b of document.querySelectorAll('.look')) { b.setAttribute('aria-pressed', dark()); b.addEventListener('click', () => turn(b)); } });
+  // the app's screens in the other look: whoever paints them (js/site.js) loads them before the ink starts
+  const soon = () => { const wait = []; dispatchEvent(new CustomEvent('look-soon', { detail: { dark: !dark(), wait } })); return Promise.race([Promise.all(wait).catch(() => {}), rest(1200)]); };
+  addEventListener('DOMContentLoaded', () => {
+    for (const s of document.querySelectorAll('source[media]')) { const text = s.media; tags.push([s, text]); s.media = answer(text, dark()); }
+    for (const b of document.querySelectorAll('.look')) { b.setAttribute('aria-pressed', dark()); b.addEventListener('pointerdown', soon); b.addEventListener('click', () => turn(b)); }
+  });
 })();
